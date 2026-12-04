@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#E6DCCB">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <title>ГРЕЧЕСКИЙ A2</title>
@@ -356,6 +358,88 @@ section.stage{display:flex;flex-direction:column;gap:26px;animation:fade .25s ea
 .dinput .btn.on{background:var(--ember);color:var(--ivory)}
 html.tg .keys{display:none}
 html.tg .app{padding-block-start:10px}
+/* ===== учебник ΚΛΙΚ ===== */
+.units{display:flex;flex-direction:column;gap:6px}
+.unit{appearance:none;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px var(--line)}
+.unit:hover{background:rgba(255,255,255,.6)}
+.unit .un{font:600 20px var(--serif);text-align:center;color:var(--muted)}
+.unit .ut{display:flex;flex-direction:column;gap:2px;min-width:0}
+.unit .ut b{font:600 18px/1.2 var(--serif)}
+.unit .ut>span{font-size:13px;color:var(--muted);line-height:1.35}
+.unit .ubar{display:block;height:3px;background:rgba(0,0,0,.08);margin-top:5px}
+.unit .ubar i{display:block;height:100%}
+.unit .us{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px}
+.unit .us em{font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.unit .us b{font-size:16px}
+.unit.done .un{color:var(--teal)}
+.unit.now{box-shadow:inset 0 0 0 2px var(--ember);background:rgba(232,178,122,.22)}
+.unit.now .un,.unit.now .us em{color:var(--ember)}
+.unit.next{opacity:.82}
+.klik-now{margin-top:6px;font-size:14px}
+/* ===== мобильная версия ===== */
+html{background:#D9C7A8}
+.bchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -16px;padding-inline:16px;scroll-snap-type:x proximity}
+.bchips::-webkit-scrollbar{display:none}
+.bchips button{appearance:none;border:0;cursor:pointer;flex:none;scroll-snap-align:center;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 14px 8px 10px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;text-align:left}
+.bchips button b{grid-row:1/3;font:600 24px var(--serif);width:30px;text-align:center;color:var(--muted)}
+.bchips button span{font:600 15px var(--serif)} .bchips button i{font-style:normal;font-size:11px;color:var(--muted)}
+.bchips button[aria-selected="true"]{background:var(--night);color:var(--ivory);box-shadow:none}
+.bchips button[aria-selected="true"] b,.bchips button[aria-selected="true"] i{color:#E8B27A}
+.tree.one{grid-template-columns:1fr!important;min-width:0!important}
+.tree.one .col .head{display:none}
+details.more{margin-top:8px} details.more summary{cursor:pointer;color:var(--ember);font-size:14px;padding:8px 0;list-style:none}
+details.more summary::-webkit-details-marker{display:none} details.more summary::after{content:" ▾"}
+details.more[open] summary::after{content:" ▴"}
+@media (hover:none){ kbd{display:none!important} .qfoot .note{display:none} }
+@media (max-width:700px){
+  .app{padding-block:10px calc(84px + env(safe-area-inset-bottom,0px))}
+  /* компактная шапка */
+  .hud{gap:8px}
+  .res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;order:2}
+  .pill{width:auto;min-width:0;height:auto;padding:6px 4px;flex-direction:column;gap:0;clip-path:none;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+  .pill svg{width:16px;height:16px} .pill b{font-size:17px;line-height:1.1} .pill span{font-size:9px;letter-spacing:.04em;white-space:nowrap}
+  .rank-mini .t{font-size:20px}
+  /* нижнее меню */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(28,22,16,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -1px 0 rgba(255,255,255,.08),0 -8px 24px rgba(0,0,0,.18);overflow:visible}
+  .tabs::before,.tabs::after{display:none}
+  .tab{padding:30px 2px 4px;font:600 11px var(--sans);letter-spacing:.02em;color:#A8998A;text-align:center;white-space:nowrap}
+  .tab .ped,.tab .dot{display:none}
+  .tab::before{position:absolute;top:4px;left:50%;transform:translateX(-50%);font:600 21px/1 var(--serif);color:#8E7F70}
+  .tab[data-tab="camp"]::before{content:"Ε"} .tab[data-tab="skills"]::before{content:"Ψ"} .tab[data-tab="trials"]::before{content:"Δ"} .tab[data-tab="ach"]::before{content:"Α"} .tab[data-tab="codex"]::before{content:"Β"}
+  .tab[aria-selected="true"]{color:#F5EFE4}
+  .tab[aria-selected="true"]::before{color:#E8A15F}
+  .tab[aria-selected="true"]::after{left:30%;right:30%;top:-6px;bottom:auto;height:3px;background:#E8A15F;box-shadow:none}
+  /* испытания: компактные карточки */
+  .banners{grid-template-columns:1fr 1fr;gap:10px}
+  .banner .body{flex-direction:column;align-items:flex-start;gap:8px;padding:16px 14px}
+  .banner .dia{width:40px;height:40px} .banner .dia b{font-size:16px}
+  .banner h3{font-size:19px!important;line-height:1.15} .banner p{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .banner .btn{padding:9px 14px}
+  .filter{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin:0 -16px;padding:0 16px;position:sticky;top:0;z-index:5;background:rgba(230,220,203,.95);backdrop-filter:blur(6px)}
+  .filter::-webkit-scrollbar{display:none} .filter button{flex:none}
+  #s-trials .grid3{grid-template-columns:1fr;gap:10px}
+  #s-trials .tcard{min-height:0}
+  #s-trials .tcard:not(.banner) .foot{margin-top:4px}
+  #s-trials .tcard:not(.banner) .foot .btn{padding:8px 12px;font-size:13px}
+  #s-trials .tcard:not(.banner) .art{height:74px}
+  #s-trials .tcard:not(.banner) .art .phr{font-size:14px;top:10px} #s-trials .tcard:not(.banner) .art .glyph{font-size:64px}
+  #s-trials .tcard:not(.banner) .art .temple{display:none}
+  #s-trials .tcard:not(.banner) .body{margin-top:0;padding:12px 16px 16px;gap:8px}
+  #s-trials .tcard:not(.banner) h3{font-size:20px} #s-trials .tcard:not(.banner) .orn{display:none}
+  #s-trials .tcard:not(.banner) p{font-size:12px;margin:0}
+  /* прочее */
+  .quest h1{font-size:28px}
+  .player{min-height:0;padding:18px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"e r" "x x";gap:10px 16px;text-align:left;align-items:center}
+  .player .emblem{grid-area:e;width:76px;height:76px} .player .emblem b{font-size:28px} .player .emblem i{bottom:12px;font-size:8px}
+  .player>div:not(.xp):not(.emblem){grid-area:r} .player .rk{font-size:26px} .player .rkru{font-size:11px}
+  .player .xp{grid-area:x;width:100%}
+  #s-camp .bar{padding:10px 14px}
+  .tree-wrap{overflow:visible}
+  .unit{grid-template-columns:26px minmax(0,1fr) auto;gap:10px;padding:10px}
+  .unit .ut b{font-size:16px}
+  #quiz .qfoot{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,rgba(230,220,203,.97) 30%);padding-top:14px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .opt{min-height:52px}
+}
 </style>
 
 </head>
@@ -1011,8 +1095,90 @@ const TOPICS = [
    ["Σεφταλιά —",["кипрская колбаска на гриле","десерт","салат","сыр"],"Из фарша в сальнике"],
    ["Римские мозаики (Дом Диониса) находятся в",["Като-Пафосе","Никосии","Ларнаке","Айя-Напе"],"Пафос — объект ЮНЕСКО"],
    ["Κολοκάσι —",["клубнеплод таро, традиционный для Кипра","тыква","вид рыбы","сладкий пирог"],"Тушат со свининой или курицей"]
+  ]},
+ {id:"abc", t:"Алфавит и чтение", lvl:"A1", st:"done", w:.5, from:"ΚΛΙΚ Α1, вводная глава",
+  q:[
+   ["Как читается «μπ» в начале слова (μπλούζα)?",["б","мп","п","в"],"μπ в начале слова — «б», в середине часто «мб»"],
+   ["Как читается «ντ» (ντομάτα)?",["д","нт","т","дз"],"ντ — «д» (в середине слова часто «нд»)"],
+   ["Как читается «γκ» (γκαράζ)?",["г","нк","к","х"],"γκ / γγ — «г» (в середине «нг»)"],
+   ["Какое сочетание читается как «и»?",["ει","αι","ου","αυ"],"ει, οι, υι, ι, η, υ — всё «и»"],
+   ["«αι» читается как",["э","ай","а","и"],"αι — «э»: και, παιδί"],
+   ["«ου» читается как",["у","оу","о","в"],"ου — «у»: νερό, μουσική"],
+   ["Как читается «αυ» в слове «αύριο»?",["ав","аф","ау","а"],"αυ/ευ перед звонкими и гласными — ав/эв, перед глухими — аф/эф (αυτός)"],
+   ["Зачем две точки в слове «καΐκι»?",["αι читается раздельно: а-и","это ударение","буква не читается","долгий звук"],"Диерезис (¨) разбивает сочетание: καΐκι — ка-и-ки"],
+   ["Сколько букв в греческом алфавите?",["24","26","22","33"],"24 буквы: от Α до Ω"],
+   ["Где ставится ударение в многосложных словах?",["на один из трёх последних слогов","всегда на первый","всегда на последний","где угодно"],"Правило трёх слогов"]
+  ]},
+ {id:"quant", t:"Κάθε, κανένας, κάτι, όλοι, πόσος", lvl:"A1", st:"next", w:1, from:"ΚΛΙΚ Α1, глава 8",
+  q:[
+   ["Υπάρχει ___ φούρνος στη γειτονιά; (какой-нибудь)",["κανένας","κάτι","όλοι","κάθε"],"κανένας — какой-нибудь (в вопросе) / никакой (с δεν)"],
+   ["Δεν έχω ___ φίλο εδώ. (ни одного)",["κανέναν","κάτι","τίποτα","όλους"],"δεν… κανέναν — ни одного (вин. падеж)"],
+   ["Θέλεις ___ να πιεις;",["κάτι","κανένας","όλα","κάθε"],"κάτι — что-нибудь, что-то"],
+   ["___ τα παιδιά είναι εδώ.",["Όλα","Κάθε","Κάτι","Κανένα"],"όλοι / όλες / όλα + артикль: όλα τα παιδιά"],
+   ["Πηγαίνω στη λαϊκή ___ Σάββατο.",["κάθε","όλο","κανένα","κάτι"],"κάθε не меняется: κάθε μέρα, κάθε Σάββατο"],
+   ["___ ψωμί θέλετε; (сколько, хлеб — ср. род)",["Πόσο","Πόσα","Πόση","Πόσος"],"το ψωμί → πόσο"],
+   ["___ μήλα θέλετε;",["Πόσα","Πόσο","Πόσες","Πόσοι"],"τα μήλα → πόσα"],
+   ["Έχω ___ ντομάτες.",["πολλές","πολλά","πολύ","πολλοί"],"οι ντομάτες → πολλές"],
+   ["«Это для меня» (сильная форма):",["Αυτό είναι για μένα.","Αυτό είναι για μου.","Αυτό είναι για με.","Αυτό είναι μου για."],"После предлога — сильная форма: για μένα, με σένα, σ' εμάς"],
+   ["«Ни один из нас» = ",["κανένας μας","όλοι μας","κάθε μας","κάτι μας"],"όλοι μας — все мы, κανένας μας — никто из нас"]
+  ]},
+ {id:"bank", t:"Почта, банк, полиция, документы", lvl:"A1", st:"next", w:1, from:"ΚΛΙΚ Α1, глава 11",
+  q:[
+   ["το ταχυδρομείο",["почта","банк","полиция","касса"],"στέλνω ένα γράμμα από το ταχυδρομείο"],
+   ["Θέλω να στείλω ένα ___ γράμμα. (заказное)",["συστημένο","επείγον","απλό","ταμείο"],"συστημένο — заказное, επείγον — срочное"],
+   ["το δέμα",["посылка","марка","конверт","квитанция"],"ο φάκελος — конверт, το γραμματόσημο — марка"],
+   ["Κάνω ___ από τον λογαριασμό μου. (снять деньги)",["ανάληψη","κατάθεση","αίτηση","υπογραφή"],"ανάληψη — снятие, κατάθεση — взнос"],
+   ["η ταυτότητα",["удостоверение личности","паспорт","квитанция","анкета"],"το διαβατήριο — паспорт"],
+   ["Συμπληρώστε τα ___ σας.",["στοιχεία","γράμματα","δέματα","λεφτά"],"τα στοιχεία — данные (имя, адрес…)"],
+   ["Έχασα την κάρτα μου! Πού πάω;",["Στην τράπεζα και στην αστυνομία","Στο φαρμακείο","Στο ζαχαροπλαστείο","Στη λαϊκή"],"έχασα — я потерял (аорист от χάνω)"],
+   ["«Ваша очередь, пожалуйста!»",["Στη σειρά σας, παρακαλώ!","Σειρά μου, παρακαλώ!","Περιμένετε τη σειρά!","Η σειρά είναι εδώ!"],"Название главы 11 ΚΛΙΚ Α1"],
+   ["Ο υπάλληλος λέει: «Υπογράψτε εδώ». Что сделать?",["Расписаться","Заплатить","Подождать","Сфотографироваться"],"υπογράφω — расписываться, η υπογραφή — подпись"],
+   ["το ατύχημα",["авария, несчастный случай","кража","штраф","очередь"],"Το ατύχημα έγινε στο κέντρο."]
+  ]},
+ {id:"dimin", t:"Уменьшительные: -άκι, -ούλα, -ίτσα", lvl:"A2", st:"next", w:1, from:"ΚΛΙΚ Α2, глава 3",
+  q:[
+   ["το σπίτι → ",["το σπιτάκι","η σπιτούλα","το σπιτίτσα","ο σπιτάκης"],"-ι / -ο → -άκι"],
+   ["το ούζο → ",["το ουζάκι","η ουζούλα","το ουζίτσα","ο ουζάκης"],"-ο → -άκι: το ούζο → το ουζάκι"],
+   ["η ταβέρνα → ",["η ταβερνούλα","το ταβερνάκι","η ταβερνίτσα","ο ταβερνάκης"],"-α → -ούλα (иногда -ίτσα)"],
+   ["η δουλειά → ",["η δουλίτσα","το δουλάκι","η δουλούλα","ο δουλάκης"],"η δουλειά → η δουλίτσα"],
+   ["ο Γιάννης → ",["ο Γιαννάκης","το Γιαννάκι","η Γιαννούλα","ο Γιαννίτσας"],"-ας / -ης / -ος → -άκης"],
+   ["η Ελένη → ",["η Ελενίτσα","η Ελενούλα","το Ελενάκι","ο Ελενάκης"],"-η → -ίτσα"],
+   ["Какого рода любое слово на -άκι?",["среднего","мужского","женского","зависит от слова"],"-άκι — всегда средний род: το παιδάκι"],
+   ["«Μια ωρίτσα» значит",["примерно часик (ласково)","маленькие часы","половина часа","поздно"],"Уменьшительные часто выражают ласку или «чуть-чуть»"]
+  ]},
+ {id:"wish", t:"Праздники и поздравления", lvl:"A2", st:"next", w:1, from:"ΚΛΙΚ Α2, глава 4",
+  q:[
+   ["Поздравление на именины или день рождения:",["Χρόνια πολλά!","Καλή όρεξη!","Περαστικά!","Καλό ταξίδι!"],"Χρόνια πολλά — универсальное «с праздником»"],
+   ["Больному говорят:",["Περαστικά!","Χρόνια πολλά!","Συγχαρητήρια!","Καλή χρονιά!"],"περαστικά — скорейшего выздоровления"],
+   ["Молодожёнам говорят:",["Να ζήσετε!","Καλή εβδομάδα!","Περαστικά!","Καλή όρεξη!"],"Να ζήσετε! — живите счастливо"],
+   ["В понедельник утром говорят:",["Καλή εβδομάδα!","Καλό μήνα!","Καλό Πάσχα!","Να ζήσετε!"],"1-го числа — Καλό μήνα!"],
+   ["Τα κάλαντα — это",["праздничные колядки","подарки","праздничный пирог","ёлка"],"Дети поют κάλαντα на Рождество и Новый год"],
+   ["Мн. ч. от «το ταξί»:",["τα ταξί","τα ταξιά","τα ταξίδια","οι ταξί"],"Иностранные слова не склоняются: το μπαρ — τα μπαρ"],
+   ["Сдавшему экзамен:",["Συγχαρητήρια!","Περαστικά!","Καλή όρεξη!","Υγεία!"],"συγχαρητήρια — поздравляю"],
+   ["«Καλή χρονιά!» говорят",["на Новый год","на день рождения","на Пасху","на свадьбу"],"η χρονιά — год (период)"]
   ]}
+];
 
+/* Программа учебника ΚΛΙΚ στα ελληνικά (Κέντρο Ελληνικής Γλώσσας). st: done / now / next. topics — темы приложения. */
+const KLIK = [
+ {b:"A1",u:0,gr:"Ξέρω ελληνικά;",ru:"Вводная: алфавит, звуки, чтение",st:"done",topics:["abc"]},
+ {b:"A1",u:1,gr:"Γεια χαρά!",ru:"Приветствия, знакомство, είμαι, με λένε",st:"done",topics:["eimai","voc"]},
+ {b:"A1",u:2,gr:"Πού μένεις;",ru:"Откуда ты, где живёшь; страны, города; род, σε + артикль",st:"done",topics:["cases","present"]},
+ {b:"A1",u:3,gr:"Η οικογένειά μου",ru:"Семья, внешность; прилагательные, притяжательные",st:"done",topics:["adj","pron"]},
+ {b:"A1",u:4,gr:"Από το πρωί μέχρι το βράδυ",ru:"Распорядок дня, свободное время, числа, дни; μου αρέσει",st:"done",topics:["num","likes","passive"]},
+ {b:"A1",u:5,gr:"Ετοιμάζω ταξίδι…",ru:"Путешествия, отель, билеты; να + глагол, порядковые, πιο… από",st:"done",topics:["na","vocab","comp"]},
+ {b:"A1",u:6,gr:"Σπίτι μου, σπιτάκι μου",ru:"Дом, мебель, цвета, аренда; согласование прилагательных, повелительное",st:"now",topics:["vocab","adj","imper"]},
+ {b:"A1",u:7,gr:"Γιορτές! Ώρα για ψώνια",ru:"Праздники, одежда, магазин; будущее θα, αυτός/εκείνος, краткие местоимения",st:"next",topics:["future","shop","pron2"]},
+ {b:"A1",u:8,gr:"Από τον μανάβη στο πιάτο μας!",ru:"Продукты, рынок, рецепты; κανένας, κάτι, όλοι, πόσος, για μένα",st:"next",topics:["food","quant"]},
+ {b:"A1",u:9,gr:"Σπουδάζεις ή δουλεύεις;",ru:"Учёба и работа; наречия, аорист",st:"next",topics:["work","adv","aorist"]},
+ {b:"A1",u:10,gr:"Περαστικά!",ru:"Здоровье, тело, врач, аптека; που «который», советы",st:"next",topics:["health","rel"]},
+ {b:"A1",u:11,gr:"Στη σειρά σας, παρακαλώ!",ru:"Почта, банк, полиция, документы",st:"next",topics:["bank","comm"]},
+ {b:"A2",u:1,gr:"Εγώ και οι άλλοι",ru:"О себе, город и деревня; настоящее, аорист на -θηκα, трудные склонения",st:"next",topics:["present","paor","decl"]},
+ {b:"A2",u:2,gr:"Ώρα για διαφημίσεις",ru:"Объявления, театр, приглашения; родительный падеж",st:"next",topics:["gen","free"]},
+ {b:"A2",u:3,gr:"Έχει λιακάδα! Πάμε μια βόλτα;",ru:"Погода, прогулка по городу; уменьшительные, продолженное будущее",st:"next",topics:["weather","city","dimin","fcont"]},
+ {b:"A2",u:4,gr:"Χρόνια πολλά!",ru:"Праздники, поздравления, учреждения; несклоняемые слова, ότι",st:"next",topics:["wish","time","impf"]},
+ {b:"A2",u:5,gr:"Υγεία πάνω απ' όλα",ru:"Здоровье и экология, советы; повелительное, μην, неопределённые местоимения",st:"next",topics:["health","negimp","aspect"]},
+ {b:"A2",u:6,gr:"Γράμματα σπουδάματα!",ru:"Школа и образование, работа; αν, όταν, πριν, ότι",st:"next",topics:["work","conj","an","prep"]}
 ];
 
 const ACH = [
@@ -1045,7 +1211,9 @@ const ACH = [
    ["Сравнения",0,"comp","Уровень A2","πιο μεγάλος από, μεγαλύτερος, ο καλύτερος."],
    ["Наречия",0,"adv","Уровень A2","γρήγορα, ευτυχώς, ήδη, ποτέ, μάλλον."],
    ["Два местоимения",0,"pron2","Уровень A2","Σου το δίνω. Δώσ' μου το."],
-   ["Предлоги",0,"prep","Уровень A2","στον / στη / στο, από, με, για, μέχρι, απέναντι από."]]},
+   ["Предлоги",0,"prep","Уровень A2","στον / στη / στο, από, με, για, μέχρι, απέναντι από."],
+   ["Κάθε, κανένας, κάτι",0,"quant","ΚΛΙΚ Α1, гл. 8","κανένας, κάτι, όλοι, πόσος, για μένα."],
+   ["Уменьшительные",0,"dimin","ΚΛΙΚ Α2, гл. 3","σπιτάκι, ταβερνούλα, Ελενίτσα."]]},
  {id:"syn", name:"Синтаксис", g:"Σ", nodes:[
    ["Μου αρέσει",1,"likes","Уроки 17, 21","μου αρέσει / αρέσουν, της αρέσει."],
    ["Δεν и μην",1,"likes","Урок 31","Отрицание и запрет."],
@@ -1068,7 +1236,10 @@ const ACH = [
    ["Работа и учёба",0,"work","Уровень A2","Профессии, офис, отпуск, собеседование."],
    ["Город и дорога",0,"city","Уровень A2","Транспорт, как пройти, ориентиры."],
    ["Досуг и праздники",0,"free","Уровень A2","Хобби, поздравления, именины."],
-   ["Телефон и письма",0,"comm","Уровень A2","Звонок, сообщение, формулы письма."]]},
+   ["Телефон и письма",0,"comm","Уровень A2","Звонок, сообщение, формулы письма."],
+   ["Алфавит и чтение",1,"abc","ΚΛΙΚ Α1, вводная","μπ, ντ, γκ, αι, ει, ου, αυ, ευ, ударение."],
+   ["Почта, банк, полиция",0,"bank","ΚΛΙΚ Α1, гл. 11","Письма, посылки, счёт, документы."],
+   ["Праздники и поздравления",0,"wish","ΚΛΙΚ Α2, гл. 4","Χρόνια πολλά, Περαστικά, Να ζήσετε."]]},
  {id:"skills", name:"Навыки речи", g:"Δ", nodes:[
    ["Аудирование",0,"listen","Формат экзамена","Слушаешь фразу на греческом и выбираешь, что услышал."],
    ["Чтение",0,"read","Формат экзамена","Объявления, вывески, короткие письма и тексты."],
@@ -1094,9 +1265,9 @@ const ENV = TG ? "tg" : (window.claude && window.claude.use) ? "artifact" : "web
 const TOK = {
   verbs:["είμαι","-ω","-μαι","θα","να","!","-σα","-α","-θηκα","θα -ω","να δω","μην"],
   cases:["ο","τον","ε!","του","-ων"],
-  words:["ο η το","οι","μου","με σε","-ος","δικός","πιο","-ως","μου το","στο"],
+  words:["ο η το","οι","μου","με σε","-ος","δικός","πιο","-ως","μου το","στο","κάθε","-άκι"],
   syn:["αρέσει","μην","ποιος","αν","όταν","που","1η"],
-  lex:["γεια","ένα","μαμά","ώρα","ταξίδι","σπίτι","υγεία","ψώνια","ταβέρνα","καιρός","δουλειά","δρόμος","γιορτή","τηλ."],
+  lex:["γεια","ένα","μαμά","ώρα","ταξίδι","σπίτι","υγεία","ψώνια","ταβέρνα","καιρός","δουλειά","δρόμος","γιορτή","τηλ.","αβγ","ΕΛΤΑ","χρόνια!"],
   skills:["άκου","διάβασε","γράψε","μίλα","A2"],
   culture:["1960","Βουλή","Όλυμπος","Πάσχα","χαλλούμι","ΚΥ"]
 };
@@ -1117,7 +1288,7 @@ const PHRASE = {eimai:"Είμαι από τη Ρωσία.",present:"Μιλάω �
   paor:"Χθες κοιμήθηκα νωρίς.",fcont:"Από αύριο θα τρέχω κάθε πρωί.",aspect:"Θέλω να σε δω αύριο.",negimp:"Μην ανησυχείς!",comp:"Η Λεμεσός είναι πιο μεγάλη.",adv:"Ευτυχώς ήρθες γρήγορα.",pron2:"Σου το δίνω.",decl:"Το σπίτι των φίλων μου.",prep:"Πάω στη δουλειά με το λεωφορείο.",conj:"Ενώ έτρωγα, χτύπησε το τηλέφωνο.",rel:"Ο φίλος που μένει στη Λεμεσό.",time:"Μένω στην Κύπρο εδώ και δύο χρόνια.",
   health:"Με πονάει το κεφάλι μου.",shop:"Μπορώ να το δοκιμάσω;",food:"Τον λογαριασμό, παρακαλώ.",weather:"Σήμερα κάνει πολλή ζέστη.",work:"Δουλεύω σε μια εταιρεία.",city:"Στρίψτε αριστερά στο φανάρι.",free:"Χρόνια πολλά!",comm:"Με εκτίμηση,",
   listen:"Άκου προσεκτικά…",read:"ΚΛΕΙΣΤΟ ΛΟΓΩ ΑΡΓΙΑΣ",write:"Αγαπητή Ελένη,",speak:"Καλημέρα! Τι θα θέλατε;",exam:"Καλή επιτυχία!",
-  cyhist:"1 Οκτωβρίου 1960",cystate:"Βουλή των Αντιπροσώπων",cygeo:"Όλυμπος, 1952 μ.",cyfest:"Καλό Πάσχα!",cyculture:"Χαλλούμι και κουμανταρία",cyexam:"Καλή επιτυχία!"};
+  cyhist:"1 Οκτωβρίου 1960",cystate:"Βουλή των Αντιπροσώπων",cygeo:"Όλυμπος, 1952 μ.",cyfest:"Καλό Πάσχα!",cyculture:"Χαλλούμι και κουμανταρία",cyexam:"Καλή επιτυχία!",abc:"Α, β, γ… ω",quant:"Θέλεις κάτι;",bank:"Στη σειρά σας, παρακαλώ!",dimin:"Ένα ουζάκι στην ταβερνούλα.",wish:"Χρόνια πολλά!"};
 const QUEST_TOPICS = ["aorist","an","pron"];
 const LESSON_N = LESSONS.filter(l=>l[0]!=="П").length;
 const LANG_TOPICS = TOPICS.filter(t=>t.lvl!=="CY");
@@ -1385,6 +1556,7 @@ function renderCamp(){
         <button class="btn pa" data-tab-go="skills"><kbd>␣</kbd> Древо навыков</button>
       </div>
       <div class="note">Квест выполнен: ${questDone} из 3</div>
+      ${(()=>{const u=KLIK.find(x=>x.st==="now"); return u?`<button class="linkbtn klik-now" data-tab-go="codex">Учебник ΚΛΙΚ ${u.b}: глава ${u.u} из ${KLIK.filter(x=>x.b===u.b&&x.u).length} · «${esc(u.gr)}»</button>`:"";})()}
     </div>
   </div>
 
@@ -1434,9 +1606,13 @@ function renderCamp(){
     </div>
   </div>`;
 }
+const MOBILE = () => window.matchMedia("(max-width:700px)").matches;
+let skillBranch = lsGet("greek-skill-branch","verbs");
 function renderSkills(){
-  const STEP=120;
-  const cols = BRANCHES.map(b=>{
+  const STEP=120, mob=MOBILE();
+  if(!BRANCHES.some(b=>b.id===skillBranch)) skillBranch="verbs";
+  const chips = mob ? `<div class="bchips" role="tablist" aria-label="Ветки">${BRANCHES.map(b=>{const got=b.nodes.filter(n=>skillState(b,n)==="master").length;return `<button role="tab" data-branch="${b.id}" aria-selected="${b.id===skillBranch}"><b>${b.g}</b><span>${b.ru}</span><i class="num">${got}/${b.nodes.length}</i></button>`;}).join("")}</div>` : "";
+  const cols = BRANCHES.filter(b=>!mob||b.id===skillBranch).map(b=>{
     const states=b.nodes.map(n=>skillState(b,n));
     const got=states.filter(x=>x==="master").length;
     const H=b.nodes.length*STEP+14;
@@ -1463,7 +1639,7 @@ function renderSkills(){
     <div class="h-sec" style="align-items:center;text-align:center"><div class="eyebrow">Древо навыков · всё для A2 и экзамена по культуре</div><h2>Семь школ греческого</h2>
       <p class="note" style="margin:0;max-width:66ch">Урок открывает навык. Освоить его — сдать испытание на 80% и выше (минимум 5 вопросов). Навыки речи и культура открыты сразу: тренируйся с первого дня.</p></div>
     <div class="legend"><span><i style="background:#1C3142"></i>Освоен</span><span><i style="background:#EFE5D3;box-shadow:0 0 0 1.5px #463A2D"></i>Открыт</span><span><i style="background:#E5C6A2;box-shadow:0 0 0 1.5px #C1602B"></i>Изучается сейчас</span><span><i style="background:#7D6650"></i>Ещё не на уроках</span></div>
-    <div class="tree-wrap"><div class="tree">${cols}</div></div>
+    ${chips}<div class="tree-wrap"><div class="tree ${mob?"one":""}">${cols}</div></div>
     <div class="skp"><div class="dia big"><b class="num">${ST.ready}</b></div><div class="caps">Навыков к освоению</div><div class="note">Открыты, но ещё не подтверждены испытанием</div></div>`;
 }
 let trialFilter = lsGet("greek-trial-filter","all");
@@ -1516,14 +1692,27 @@ function achHTML(a){
     <div class="nm">${esc(a.gr)}</div><div class="ru">${esc(a.ru)}</div>
     ${a.max>1&&!a.got?`<div class="mini"><i style="width:${100*a.cur/a.max}%"></i></div><div class="note num">${a.cur} / ${a.max}</div>`:""}</div></div>`;
 }
+function unitMastery(u){ const ms=u.topics.map(id=>mastery(id)).filter(m=>m!==null); return ms.length?Math.round(ms.reduce((s,m)=>s+m,0)/ms.length):null; }
+function klikHTML(book){
+  return KLIK.map((u,i)=>[u,i]).filter(([u])=>u.b===book).map(([u,i])=>{ const m=unitMastery(u);
+    const st=u.st==="done"?"пройдена":u.st==="now"?"сейчас":"впереди";
+    return `<button class="unit ${u.st}" data-unit="${i}"><span class="un num">${u.u||"·"}</span><span class="ut"><b>${esc(u.gr)}</b><span>${esc(u.ru)}</span>
+      <span class="ubar"><i style="width:${m??0}%;background:${pctColor(m)}"></i></span></span><span class="us"><em>${st}</em><b class="num" style="color:${pctColor(m)}">${m===null?"—":m+"%"}</b></span></button>`; }).join("");
+}
 function renderCodex(){
   document.getElementById("s-codex").innerHTML = `
     <div class="grid2">
       <div>
         <div class="panel-title"><h3>Хроника уроков</h3><div class="orn"></div></div>
-        <div class="chron">${LESSONS.slice().reverse().map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div>
+        <div class="chron">${LESSONS.slice().reverse().slice(0,6).map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div>
+        ${LESSONS.length>6?`<details class="more"><summary>Все уроки (${LESSONS.length})</summary><div class="chron">${LESSONS.slice().reverse().slice(6).map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div></details>`:""}
       </div>
       <div style="display:flex;flex-direction:column;gap:30px">
+        <div><div class="panel-title"><h3>Учебник ΚΛΙΚ Α1</h3><div class="orn"></div></div>
+          <p class="note" style="margin:0 0 10px">Глава подсвечена по урокам; процент — средний результат испытаний по её темам. Нажми на главу — 12 вопросов по ней.</p>
+          <div class="units">${klikHTML("A1")}</div></div>
+        <div><div class="panel-title"><h3>Учебник ΚΛΙΚ Α2</h3><div class="orn"></div></div>
+          <div class="units">${klikHTML("A2")}</div></div>
         <div><div class="panel-title"><h3>Что нужно для A2</h3><div class="orn"></div></div>
           <div class="stats">
             <div class="st"><span>Грамматика и лексика</span><b class="num">${TOPICS.filter(t=>!t.skill&&t.lvl!=="CY").length} тем</b></div>
@@ -1552,6 +1741,7 @@ function renderCodex(){
       </div>
     </div>`;
 }
+try{ window.matchMedia("(max-width:700px)").addEventListener("change",()=>{ if(ST) renderSkills(); }); }catch(e){}
 function renderAll(){ renderHud(); renderCamp(); renderSkills(); renderTrials(); renderAch(); renderCodex(); }
 
 /* ===================== SKILL MODAL ===================== */
@@ -1615,9 +1805,10 @@ function startQuiz(kind,arg){
   else if(kind==="cyexam"){title="Пробный экзамен по культуре Кипра";CY_TOPICS.forEach(t=>pick(t.id,4).forEach(id=>items.push(getQ(id))));items=shuffle(items);}
   else if(kind==="mistakes"){title="Работа над ошибками";items=shuffle(mistakeIds()).slice(0,15).map(getQ);}
   else if(kind==="gen"){title=arg.title;items=arg.items;}
+  else if(kind==="unit"){const u=KLIK[arg];title="ΚΛΙΚ "+u.b+" · "+(u.u?"глава "+u.u:"вводная")+" · "+u.gr;const ts=u.topics.filter(id=>(topicById(id)||{q:[]}).q.length);const per=Math.max(2,Math.ceil(12/ts.length));ts.forEach(id=>pick(id,per).forEach(x=>items.push(getQ(x))));items=shuffle(items).slice(0,12);}
   items=items.filter(Boolean).map(it=>({...it,order:shuffle(it.opts.map((o,i)=>i))}));
   if(!items.length) return;
-  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
+  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),unitId:kind==="unit"?arg:null,start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
   openOverlay(); drawQ();
 }
 function answer(oi){
@@ -1689,7 +1880,7 @@ async function finishQuiz(){
   if(Store.mode!=="db") renderAll();
 }
 function closeQuiz(){ try{ if(TTS) speechSynthesis.cancel(); }catch(e){} if(Q&&Q.rec) try{Q.rec.abort();}catch(e){} document.getElementById("quiz").hidden=true;document.body.style.overflow="";Q=null;renderAll();tgBack(); }
-function again(){const k=Q.kind,t=Q.topicId;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else startQuiz(k);}
+function again(){const k=Q.kind,t=Q.topicId,uid=Q.unitId;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else if(k==="unit")startQuiz("unit",uid);else startQuiz(k);}
 document.getElementById("quiz").addEventListener("click",e=>{
   const o=e.target.closest("[data-opt]"); if(o) return answer(+o.dataset.opt);
   const b=e.target.closest("[data-q]"); if(!b) return;
@@ -1946,7 +2137,7 @@ function showTab(name){
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
   TABS.forEach(n=>document.getElementById("s-"+n).hidden=n!==name);
   lsSet("greek-game-tab",name);
-  document.querySelector(`.tab[data-tab="${name}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
+  if(MOBILE()) window.scrollTo(0,0); else document.querySelector(`.tab[data-tab="${name}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
 }
 function runKey(code){
   if(code==="KeyD") startQuiz("diag");
@@ -1962,6 +2153,8 @@ document.addEventListener("click",e=>{
   const k=e.target.closest("[data-key]"); if(k) return runKey(k.dataset.key);
   const r=e.target.closest("[data-run]"); if(r) return startQuiz(r.dataset.run);
   const tg=e.target.closest("[data-tab-go]"); if(tg) return showTab(tg.dataset.tabGo);
+  const br=e.target.closest("[data-branch]"); if(br){ skillBranch=br.dataset.branch; lsSet("greek-skill-branch",skillBranch); renderSkills(); document.querySelector('[data-branch="'+skillBranch+'"]')?.scrollIntoView({block:"nearest",inline:"center"}); return; }
+  const un=e.target.closest("[data-unit]"); if(un) return startQuiz("unit",+un.dataset.unit);
   const sk=e.target.closest("[data-skill]"); if(sk) return openSkill(sk.dataset.skill);
   const f=e.target.closest("[data-filter]"); if(f){ trialFilter=f.dataset.filter; lsSet("greek-trial-filter",trialFilter); return renderTrials(); }
   const t=e.target.closest("[data-test]"); if(t && !t.querySelector("button[disabled][data-test]")) return launch(t.dataset.test);

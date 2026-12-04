@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#2F4C61"/><stop offset=".62" stop-color="#1C2738"/><stop offset="1" stop-color="#121A26"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2DDA8"/><stop offset=".55" stop-color="#D8B062"/><stop offset="1" stop-color="#A9782F"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8A15F"/><stop offset="1" stop-color="#C1602B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- звёзды -->
+  <g fill="#F2E6CC" opacity=".55">
+    <circle cx="118" cy="118" r="2.2"/><circle cx="396" cy="104" r="1.8"/><circle cx="150" cy="78" r="1.4"/><circle cx="360" cy="150" r="1.4"/><circle cx="90" cy="180" r="1.2"/><circle cx="424" cy="196" r="1.6"/>
+  </g>
+  <!-- ромб-эмблема -->
+  <g transform="translate(256 262) rotate(45)">
+    <rect x="-150" y="-150" width="300" height="300" fill="none" stroke="url(#gold)" stroke-width="7"/>
+    <rect x="-136" y="-136" width="272" height="272" fill="none" stroke="#D8B062" stroke-opacity=".45" stroke-width="2"/>
+  </g>
+  <!-- закатное солнце за храмом -->
+  <circle cx="256" cy="226" r="62" fill="url(#sun)" opacity=".95"/>
+  <!-- храм -->
+  <g fill="url(#gold)">
+    <path d="M150 196 L256 150 L362 196 Z"/>
+    <rect x="146" y="198" width="220" height="10"/>
+    <rect x="166" y="214" width="16" height="74"/><rect x="200" y="214" width="16" height="74"/><rect x="234" y="214" width="16" height="74"/>
+    <rect x="262" y="214" width="16" height="74"/><rect x="296" y="214" width="16" height="74"/><rect x="330" y="214" width="16" height="74"/>
+    <rect x="152" y="292" width="208" height="9"/><rect x="142" y="304" width="228" height="9"/>
+  </g>
+  <path d="M174 192 L256 158 L338 192 Z" fill="#1C2738" opacity=".35"/>
+  <!-- надпись -->
+  <text x="256" y="372" text-anchor="middle" font-family="EB Garamond, 'Liberation Serif', 'DejaVu Serif', Georgia, serif" font-weight="700" font-size="58" letter-spacing="6" fill="url(#gold)">Α2</text>
+</svg>

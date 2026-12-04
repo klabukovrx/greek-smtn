@@ -10,9 +10,9 @@ const ENV = TG ? "tg" : (window.claude && window.claude.use) ? "artifact" : "web
 const TOK = {
   verbs:["είμαι","-ω","-μαι","θα","να","!","-σα","-α","-θηκα","θα -ω","να δω","μην"],
   cases:["ο","τον","ε!","του","-ων"],
-  words:["ο η το","οι","μου","με σε","-ος","δικός","πιο","-ως","μου το","στο"],
+  words:["ο η το","οι","μου","με σε","-ος","δικός","πιο","-ως","μου το","στο","κάθε","-άκι"],
   syn:["αρέσει","μην","ποιος","αν","όταν","που","1η"],
-  lex:["γεια","ένα","μαμά","ώρα","ταξίδι","σπίτι","υγεία","ψώνια","ταβέρνα","καιρός","δουλειά","δρόμος","γιορτή","τηλ."],
+  lex:["γεια","ένα","μαμά","ώρα","ταξίδι","σπίτι","υγεία","ψώνια","ταβέρνα","καιρός","δουλειά","δρόμος","γιορτή","τηλ.","αβγ","ΕΛΤΑ","χρόνια!"],
   skills:["άκου","διάβασε","γράψε","μίλα","A2"],
   culture:["1960","Βουλή","Όλυμπος","Πάσχα","χαλλούμι","ΚΥ"]
 };
@@ -33,7 +33,7 @@ const PHRASE = {eimai:"Είμαι από τη Ρωσία.",present:"Μιλάω �
   paor:"Χθες κοιμήθηκα νωρίς.",fcont:"Από αύριο θα τρέχω κάθε πρωί.",aspect:"Θέλω να σε δω αύριο.",negimp:"Μην ανησυχείς!",comp:"Η Λεμεσός είναι πιο μεγάλη.",adv:"Ευτυχώς ήρθες γρήγορα.",pron2:"Σου το δίνω.",decl:"Το σπίτι των φίλων μου.",prep:"Πάω στη δουλειά με το λεωφορείο.",conj:"Ενώ έτρωγα, χτύπησε το τηλέφωνο.",rel:"Ο φίλος που μένει στη Λεμεσό.",time:"Μένω στην Κύπρο εδώ και δύο χρόνια.",
   health:"Με πονάει το κεφάλι μου.",shop:"Μπορώ να το δοκιμάσω;",food:"Τον λογαριασμό, παρακαλώ.",weather:"Σήμερα κάνει πολλή ζέστη.",work:"Δουλεύω σε μια εταιρεία.",city:"Στρίψτε αριστερά στο φανάρι.",free:"Χρόνια πολλά!",comm:"Με εκτίμηση,",
   listen:"Άκου προσεκτικά…",read:"ΚΛΕΙΣΤΟ ΛΟΓΩ ΑΡΓΙΑΣ",write:"Αγαπητή Ελένη,",speak:"Καλημέρα! Τι θα θέλατε;",exam:"Καλή επιτυχία!",
-  cyhist:"1 Οκτωβρίου 1960",cystate:"Βουλή των Αντιπροσώπων",cygeo:"Όλυμπος, 1952 μ.",cyfest:"Καλό Πάσχα!",cyculture:"Χαλλούμι και κουμανταρία",cyexam:"Καλή επιτυχία!"};
+  cyhist:"1 Οκτωβρίου 1960",cystate:"Βουλή των Αντιπροσώπων",cygeo:"Όλυμπος, 1952 μ.",cyfest:"Καλό Πάσχα!",cyculture:"Χαλλούμι και κουμανταρία",cyexam:"Καλή επιτυχία!",abc:"Α, β, γ… ω",quant:"Θέλεις κάτι;",bank:"Στη σειρά σας, παρακαλώ!",dimin:"Ένα ουζάκι στην ταβερνούλα.",wish:"Χρόνια πολλά!"};
 const QUEST_TOPICS = ["aorist","an","pron"];
 const LESSON_N = LESSONS.filter(l=>l[0]!=="П").length;
 const LANG_TOPICS = TOPICS.filter(t=>t.lvl!=="CY");
@@ -301,6 +301,7 @@ function renderCamp(){
         <button class="btn pa" data-tab-go="skills"><kbd>␣</kbd> Древо навыков</button>
       </div>
       <div class="note">Квест выполнен: ${questDone} из 3</div>
+      ${(()=>{const u=KLIK.find(x=>x.st==="now"); return u?`<button class="linkbtn klik-now" data-tab-go="codex">Учебник ΚΛΙΚ ${u.b}: глава ${u.u} из ${KLIK.filter(x=>x.b===u.b&&x.u).length} · «${esc(u.gr)}»</button>`:"";})()}
     </div>
   </div>
 
@@ -350,9 +351,13 @@ function renderCamp(){
     </div>
   </div>`;
 }
+const MOBILE = () => window.matchMedia("(max-width:700px)").matches;
+let skillBranch = lsGet("greek-skill-branch","verbs");
 function renderSkills(){
-  const STEP=120;
-  const cols = BRANCHES.map(b=>{
+  const STEP=120, mob=MOBILE();
+  if(!BRANCHES.some(b=>b.id===skillBranch)) skillBranch="verbs";
+  const chips = mob ? `<div class="bchips" role="tablist" aria-label="Ветки">${BRANCHES.map(b=>{const got=b.nodes.filter(n=>skillState(b,n)==="master").length;return `<button role="tab" data-branch="${b.id}" aria-selected="${b.id===skillBranch}"><b>${b.g}</b><span>${b.ru}</span><i class="num">${got}/${b.nodes.length}</i></button>`;}).join("")}</div>` : "";
+  const cols = BRANCHES.filter(b=>!mob||b.id===skillBranch).map(b=>{
     const states=b.nodes.map(n=>skillState(b,n));
     const got=states.filter(x=>x==="master").length;
     const H=b.nodes.length*STEP+14;
@@ -379,7 +384,7 @@ function renderSkills(){
     <div class="h-sec" style="align-items:center;text-align:center"><div class="eyebrow">Древо навыков · всё для A2 и экзамена по культуре</div><h2>Семь школ греческого</h2>
       <p class="note" style="margin:0;max-width:66ch">Урок открывает навык. Освоить его — сдать испытание на 80% и выше (минимум 5 вопросов). Навыки речи и культура открыты сразу: тренируйся с первого дня.</p></div>
     <div class="legend"><span><i style="background:#1C3142"></i>Освоен</span><span><i style="background:#EFE5D3;box-shadow:0 0 0 1.5px #463A2D"></i>Открыт</span><span><i style="background:#E5C6A2;box-shadow:0 0 0 1.5px #C1602B"></i>Изучается сейчас</span><span><i style="background:#7D6650"></i>Ещё не на уроках</span></div>
-    <div class="tree-wrap"><div class="tree">${cols}</div></div>
+    ${chips}<div class="tree-wrap"><div class="tree ${mob?"one":""}">${cols}</div></div>
     <div class="skp"><div class="dia big"><b class="num">${ST.ready}</b></div><div class="caps">Навыков к освоению</div><div class="note">Открыты, но ещё не подтверждены испытанием</div></div>`;
 }
 let trialFilter = lsGet("greek-trial-filter","all");
@@ -432,14 +437,27 @@ function achHTML(a){
     <div class="nm">${esc(a.gr)}</div><div class="ru">${esc(a.ru)}</div>
     ${a.max>1&&!a.got?`<div class="mini"><i style="width:${100*a.cur/a.max}%"></i></div><div class="note num">${a.cur} / ${a.max}</div>`:""}</div></div>`;
 }
+function unitMastery(u){ const ms=u.topics.map(id=>mastery(id)).filter(m=>m!==null); return ms.length?Math.round(ms.reduce((s,m)=>s+m,0)/ms.length):null; }
+function klikHTML(book){
+  return KLIK.map((u,i)=>[u,i]).filter(([u])=>u.b===book).map(([u,i])=>{ const m=unitMastery(u);
+    const st=u.st==="done"?"пройдена":u.st==="now"?"сейчас":"впереди";
+    return `<button class="unit ${u.st}" data-unit="${i}"><span class="un num">${u.u||"·"}</span><span class="ut"><b>${esc(u.gr)}</b><span>${esc(u.ru)}</span>
+      <span class="ubar"><i style="width:${m??0}%;background:${pctColor(m)}"></i></span></span><span class="us"><em>${st}</em><b class="num" style="color:${pctColor(m)}">${m===null?"—":m+"%"}</b></span></button>`; }).join("");
+}
 function renderCodex(){
   document.getElementById("s-codex").innerHTML = `
     <div class="grid2">
       <div>
         <div class="panel-title"><h3>Хроника уроков</h3><div class="orn"></div></div>
-        <div class="chron">${LESSONS.slice().reverse().map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div>
+        <div class="chron">${LESSONS.slice().reverse().slice(0,6).map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div>
+        ${LESSONS.length>6?`<details class="more"><summary>Все уроки (${LESSONS.length})</summary><div class="chron">${LESSONS.slice().reverse().slice(6).map(l=>`<div class="lesson"><b>${l[0]==="П"?"Пробный":"Урок "+l[0]}${l[0]==="П"?"":`<i>${greekNum(l[0])}</i>`}</b><span class="t">${esc(l[2])}</span><span class="d">${new Date(l[1]+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}</span></div>`).join("")}</div></details>`:""}
       </div>
       <div style="display:flex;flex-direction:column;gap:30px">
+        <div><div class="panel-title"><h3>Учебник ΚΛΙΚ Α1</h3><div class="orn"></div></div>
+          <p class="note" style="margin:0 0 10px">Глава подсвечена по урокам; процент — средний результат испытаний по её темам. Нажми на главу — 12 вопросов по ней.</p>
+          <div class="units">${klikHTML("A1")}</div></div>
+        <div><div class="panel-title"><h3>Учебник ΚΛΙΚ Α2</h3><div class="orn"></div></div>
+          <div class="units">${klikHTML("A2")}</div></div>
         <div><div class="panel-title"><h3>Что нужно для A2</h3><div class="orn"></div></div>
           <div class="stats">
             <div class="st"><span>Грамматика и лексика</span><b class="num">${TOPICS.filter(t=>!t.skill&&t.lvl!=="CY").length} тем</b></div>
@@ -468,6 +486,7 @@ function renderCodex(){
       </div>
     </div>`;
 }
+try{ window.matchMedia("(max-width:700px)").addEventListener("change",()=>{ if(ST) renderSkills(); }); }catch(e){}
 function renderAll(){ renderHud(); renderCamp(); renderSkills(); renderTrials(); renderAch(); renderCodex(); }
 
 /* ===================== SKILL MODAL ===================== */
@@ -531,9 +550,10 @@ function startQuiz(kind,arg){
   else if(kind==="cyexam"){title="Пробный экзамен по культуре Кипра";CY_TOPICS.forEach(t=>pick(t.id,4).forEach(id=>items.push(getQ(id))));items=shuffle(items);}
   else if(kind==="mistakes"){title="Работа над ошибками";items=shuffle(mistakeIds()).slice(0,15).map(getQ);}
   else if(kind==="gen"){title=arg.title;items=arg.items;}
+  else if(kind==="unit"){const u=KLIK[arg];title="ΚΛΙΚ "+u.b+" · "+(u.u?"глава "+u.u:"вводная")+" · "+u.gr;const ts=u.topics.filter(id=>(topicById(id)||{q:[]}).q.length);const per=Math.max(2,Math.ceil(12/ts.length));ts.forEach(id=>pick(id,per).forEach(x=>items.push(getQ(x))));items=shuffle(items).slice(0,12);}
   items=items.filter(Boolean).map(it=>({...it,order:shuffle(it.opts.map((o,i)=>i))}));
   if(!items.length) return;
-  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
+  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),unitId:kind==="unit"?arg:null,start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
   openOverlay(); drawQ();
 }
 function answer(oi){
@@ -605,7 +625,7 @@ async function finishQuiz(){
   if(Store.mode!=="db") renderAll();
 }
 function closeQuiz(){ try{ if(TTS) speechSynthesis.cancel(); }catch(e){} if(Q&&Q.rec) try{Q.rec.abort();}catch(e){} document.getElementById("quiz").hidden=true;document.body.style.overflow="";Q=null;renderAll();tgBack(); }
-function again(){const k=Q.kind,t=Q.topicId;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else startQuiz(k);}
+function again(){const k=Q.kind,t=Q.topicId,uid=Q.unitId;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else if(k==="unit")startQuiz("unit",uid);else startQuiz(k);}
 document.getElementById("quiz").addEventListener("click",e=>{
   const o=e.target.closest("[data-opt]"); if(o) return answer(+o.dataset.opt);
   const b=e.target.closest("[data-q]"); if(!b) return;
@@ -862,7 +882,7 @@ function showTab(name){
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
   TABS.forEach(n=>document.getElementById("s-"+n).hidden=n!==name);
   lsSet("greek-game-tab",name);
-  document.querySelector(`.tab[data-tab="${name}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
+  if(MOBILE()) window.scrollTo(0,0); else document.querySelector(`.tab[data-tab="${name}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
 }
 function runKey(code){
   if(code==="KeyD") startQuiz("diag");
@@ -878,6 +898,8 @@ document.addEventListener("click",e=>{
   const k=e.target.closest("[data-key]"); if(k) return runKey(k.dataset.key);
   const r=e.target.closest("[data-run]"); if(r) return startQuiz(r.dataset.run);
   const tg=e.target.closest("[data-tab-go]"); if(tg) return showTab(tg.dataset.tabGo);
+  const br=e.target.closest("[data-branch]"); if(br){ skillBranch=br.dataset.branch; lsSet("greek-skill-branch",skillBranch); renderSkills(); document.querySelector('[data-branch="'+skillBranch+'"]')?.scrollIntoView({block:"nearest",inline:"center"}); return; }
+  const un=e.target.closest("[data-unit]"); if(un) return startQuiz("unit",+un.dataset.unit);
   const sk=e.target.closest("[data-skill]"); if(sk) return openSkill(sk.dataset.skill);
   const f=e.target.closest("[data-filter]"); if(f){ trialFilter=f.dataset.filter; lsSet("greek-trial-filter",trialFilter); return renderTrials(); }
   const t=e.target.closest("[data-test]"); if(t && !t.querySelector("button[disabled][data-test]")) return launch(t.dataset.test);
