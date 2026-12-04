@@ -1,0 +1,17 @@
+name = "greek-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Модель и глубина размышлений. Дешевле: MODEL = "claude-sonnet-5-5" или "claude-haiku-5-5".
+MODEL = "claude-opus-5-5"
+EFFORT = "low"
+# Ваш Telegram ID (через запятую, если несколько). Узнать: откройте приложение — ошибка покажет ID.
+ALLOWED_USER_IDS = ""
+# Разрешённый адрес приложения, например "https://<логин>.github.io". "*" — любой.
+ALLOWED_ORIGIN = "https://klabukovrx.github.io"
+
+# Секреты задаются командами (не храните их в файле):
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put BOT_TOKEN

@@ -1,0 +1,37 @@
+
+/* ===== additions: exams, listening, writing, dialog, transfer ===== */
+.bt{display:flex;flex-direction:column;gap:8px;min-width:0}
+.banner .dia b{font-size:22px}
+.exams{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+@media (max-width:700px){.exams{grid-template-columns:1fr}}
+.exr{display:flex;flex-direction:column;gap:10px}
+.exh{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif)}
+.exh b{font-size:20px;font-weight:600} .exh span{font-size:24px;font-weight:600}
+.qq.long{font-size:21px;line-height:1.45;white-space:pre-line;font-weight:500;padding:16px 18px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px var(--line)}
+.listen{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.listen .btn.big{padding:14px 22px 14px 16px;font-size:16px}
+.lbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.linkbtn{appearance:none;background:none;border:0;padding:0;cursor:pointer;color:var(--ember);font:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:4px}
+.taskcard{padding:16px 18px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:6px}
+.taskcard .task{font:500 20px/1.35 var(--serif)}
+.wtxt,.xfer,.dinput input{width:100%;font:18px/1.5 var(--serif);color:var(--ink);background:#FBF7EF;border:1px solid var(--line);padding:14px 16px;resize:vertical;border-radius:0}
+.xfer{font:12px/1.4 ui-monospace,monospace;min-height:70px}
+.wtxt:focus,.xfer:focus,.dinput input:focus{outline:2px solid var(--ember);outline-offset:1px}
+.corrected{font:19px/1.55 var(--serif);white-space:pre-line;padding:16px 18px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px var(--line)}
+.scen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.scen{grid-template-columns:1fr}}
+.sc-card{appearance:none;border:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;padding:16px 18px;color:var(--ivory);background:linear-gradient(120deg,#2A2119,#4A3A2B);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.sc-card b{font:600 20px var(--serif)} .sc-card span{font-size:14px;color:#D9CDB7}
+.sc-card:hover{background:linear-gradient(120deg,#22394A,#34566E)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;padding:4px 2px}
+.bub{max-width:85%;padding:12px 16px;font:19px/1.45 var(--serif)}
+.bub.ai{align-self:flex-start;background:#FBF7EF;box-shadow:inset 0 0 0 1px var(--line)}
+.bub.me{align-self:flex-end;background:var(--teal);color:var(--ivory)}
+.bub.typing{color:var(--muted);letter-spacing:.3em}
+.bub-tools{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font:13px var(--sans);color:var(--muted)}
+.bub-tools details{max-width:100%} .bub-tools summary{cursor:pointer;color:var(--ember)}
+.dinput{display:flex;gap:8px;align-items:stretch}
+.dinput input{flex:1;min-width:0;padding:12px 14px}
+.dinput .btn.on{background:var(--ember);color:var(--ivory)}
+html.tg .keys{display:none}
+html.tg .app{padding-block-start:10px}
