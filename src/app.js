@@ -34,7 +34,7 @@ const PHRASE = {eimai:"Είμαι από τη Ρωσία.",present:"Μιλάω �
   health:"Με πονάει το κεφάλι μου.",shop:"Μπορώ να το δοκιμάσω;",food:"Τον λογαριασμό, παρακαλώ.",weather:"Σήμερα κάνει πολλή ζέστη.",work:"Δουλεύω σε μια εταιρεία.",city:"Στρίψτε αριστερά στο φανάρι.",free:"Χρόνια πολλά!",comm:"Με εκτίμηση,",
   listen:"Άκου προσεκτικά…",read:"ΚΛΕΙΣΤΟ ΛΟΓΩ ΑΡΓΙΑΣ",write:"Αγαπητή Ελένη,",speak:"Καλημέρα! Τι θα θέλατε;",exam:"Καλή επιτυχία!",
   cyhist:"1 Οκτωβρίου 1960",cystate:"Βουλή των Αντιπροσώπων",cygeo:"Όλυμπος, 1952 μ.",cyfest:"Καλό Πάσχα!",cyculture:"Χαλλούμι και κουμανταρία",cyexam:"Καλή επιτυχία!",abc:"Α, β, γ… ω",quant:"Θέλεις κάτι;",bank:"Στη σειρά σας, παρακαλώ!",dimin:"Ένα ουζάκι στην ταβερνούλα.",wish:"Χρόνια πολλά!"};
-const QUEST_TOPICS = ["gen","shop","future"];
+const QUEST_TOPICS = ["aorist","gen","shop"];
 const LESSON_N = LESSONS.filter(l=>l[0]!=="П").length;
 const LANG_TOPICS = TOPICS.filter(t=>t.lvl!=="CY");
 const CY_TOPICS = TOPICS.filter(t=>t.lvl==="CY");
@@ -290,10 +290,10 @@ function renderCamp(){
     </div></div>
 
     <div class="quest">
-      <div class="eyebrow">Текущий квест · уроки 43–47</div>
-      <h1>Γενική <span class="muted" style="font-weight:500">и рождественские покупки</span></h1>
+      <div class="eyebrow">Текущий квест · уроки 43–48</div>
+      <h1>Αόριστος <span class="muted" style="font-weight:500">и рождественские покупки</span></h1>
       <div class="orn l"></div>
-      <p>Чьё это? Του Νίκου, της Ελένης, των φίλων. Родительный падеж открывает и даты: 25 Μαρτίου. Глава 7 ΚΛΙΚ — Рождество и магазин: θα στολίσω, θα πάρω, «Τι νούμερο φοράτε;». Сдай три испытания на 80% и выше, чтобы закрыть квест и получить лавры.</p>
+      <p>Что ты делал вчера? Έγραψα, άνοιξα, έκλεισα, ρώτησα — аорист по правилам основы (-ψα, -ξα, -σα). Плюс родительный падеж (του Νίκου, 25 Μαρτίου) и магазин из главы 7 ΚΛΙΚ: «Τι νούμερο φοράτε;». Сдай три испытания на 80% и выше, чтобы закрыть квест и получить лавры.</p>
       <div class="objs">${qt.map(x=>`<div class="obj"><span class="chk ${(x.m??0)>=80?"on":""}"></span><span>${esc(x.t.t)}</span><span class="v num">${x.m===null?"—":x.m+"%"}</span></div>`).join("")}
         <div class="obj"><span></span><span class="muted">Награда</span><span class="v ember">+90 XP · 3 лавра</span></div></div>
       <div class="actions">
@@ -482,7 +482,7 @@ function renderCodex(){
           <textarea id="xfer" class="xfer" rows="4" placeholder="Вставь сюда код прогресса…"></textarea>
           <div class="actions" style="margin-top:8px"><button class="btn pa" id="xExport">Скопировать мой прогресс</button><button class="btn" id="xImport">Загрузить из поля</button></div>
           <p class="note" id="xMsg"></p></div>
-        <p class="note">Источник: Google Календарь и папка уроков на Google Диске (по 8 декабря 2026).</p>
+        <p class="note">Источник: Google Календарь и папка уроков на Google Диске (по 10 декабря 2026).</p>
       </div>
     </div>`;
 }
