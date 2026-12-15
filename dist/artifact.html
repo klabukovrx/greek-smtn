@@ -3248,25 +3248,29 @@ function pilotHTML(){
   return `<div class="pilot">
     <div class="xcds">${cards}</div>
     ${nextHTML()}
-    <p class="note pnorm">${done>=need?`✅ Норма на сегодня выполнена (${done}/${need} пилюли). Всё остальное — бонус.`:`Норма на сегодня: <b>${need} ${need===1?"пилюля":"пилюли"}</b> по 5 вопросов (сделано ${done}). Приложение само решает, что повторить и что выучить.`}</p>
+    <p class="note pnorm">${done>=need?`✅ Норма на сегодня выполнена (пилюль: ${done} из ${need}). Всё остальное — бонус.`:`Норма на сегодня: <b>${need} ${need===1?"пилюля":"пилюли"}</b> по 5 вопросов (сделано ${done}). Приложение само решает, что повторить и что выучить.`}</p>
   </div>`;
 }
 
 /* --- Карта «Захвати Кипр» --- */
-const CY_OUTLINE=[[32.27,35.10],[32.43,35.05],[32.55,35.17],[32.85,35.18],[32.93,35.12],[32.92,35.40],[33.20,35.35],[33.60,35.36],[33.90,35.42],[34.10,35.48],[34.40,35.60],[34.59,35.69],[34.45,35.55],[34.10,35.37],[33.95,35.28],[33.95,35.10],[34.08,34.98],[33.90,34.96],[33.65,34.92],[33.60,34.82],[33.30,34.72],[33.05,34.67],[32.95,34.57],[32.85,34.66],[32.62,34.67],[32.42,34.75],[32.32,34.90]];
+const CY_OUTLINE=[[32.27, 35.1], [32.33, 35.05], [32.42, 35.035], [32.49, 35.08], [32.56, 35.16], [32.66, 35.185], [32.78, 35.19], [32.88, 35.185], [32.94, 35.25], [32.91, 35.33], [32.93, 35.4], [33.05, 35.36], [33.2, 35.345], [33.33, 35.34], [33.52, 35.35], [33.72, 35.38], [33.92, 35.42], [34.1, 35.48], [34.28, 35.555], [34.45, 35.63], [34.59, 35.695], [34.5, 35.61], [34.33, 35.52], [34.15, 35.43], [34.0, 35.36], [33.95, 35.28], [33.93, 35.19], [33.97, 35.08], [34.06, 34.99], [33.99, 34.975], [33.87, 34.96], [33.74, 34.94], [33.64, 34.91], [33.62, 34.83], [33.5, 34.79], [33.35, 34.73], [33.2, 34.69], [33.06, 34.67], [33.0, 34.63], [32.96, 34.575], [32.9, 34.6], [32.84, 34.655], [32.74, 34.65], [32.62, 34.665], [32.5, 34.705], [32.42, 34.75], [32.37, 34.83], [32.31, 34.92], [32.28, 35.01]];
 const CY_REG=[["cystate","Λευκωσία","Государство",33.36,35.17],["cyhist","Σαλαμίνα","История",33.90,35.18],["cygeo","Τρόοδος","География",32.88,34.94],["cyfest","Λάρνακα","Праздники",33.63,34.92],["cyculture","Πάφος","Культура",32.42,34.77]];
 const mapXY=(lon,lat)=>[((lon-32.2)*165).toFixed(1),((35.75-lat)*200).toFixed(1)];
 function regionState(tid,sr){ const t=topicById(tid), c=t.q.reduce((x,_,i)=>x+itemScore(sr.get(qid(tid,i))),0)/t.q.length; return {c:Math.round(100*c),won:c>=.8}; }
 function cyMapHTML(){
   const sr=srState(), st=CY_REG.map(r=>({r,...regionState(r[0],sr)})), won=st.filter(x=>x.won).length;
-  const path=CY_OUTLINE.map((p,i)=>(i?"L":"M")+mapXY(...p).join(",")).join("")+"Z";
+  const P=CY_OUTLINE.map(p=>mapXY(...p).map(Number)), n=P.length, f=v=>v.toFixed(1);
+  let path=`M${f(P[0][0])},${f(P[0][1])}`;
+  for(let i=0;i<n;i++){ const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+    path+=`C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`; }
+  path+="Z";
   return `<div class="cymap">
     <div class="panel-title"><h3>Захвати Кипр</h3><div class="orn"></div></div>
     <p class="note" style="margin:0;text-align:center">Регион твой, когда знаешь 80% его вопросов. Захвачено: <b>${won} из ${CY_REG.length}</b></p>
     <svg viewBox="0 0 400 262" role="img" aria-label="Карта Кипра">
       <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD3DA"/><stop offset="1" stop-color="#9FBCC6"/></linearGradient></defs>
       <rect width="400" height="262" fill="url(#sea)" rx="4"/>
-      <path d="${path}" fill="#E8DCC4" stroke="#8C7559" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="${path}" fill="#8C7559" opacity=".25" transform="translate(2 3)"/><path d="${path}" fill="#EDE2CB" stroke="#8C7559" stroke-width="1.4" stroke-linejoin="round"/>
       ${st.map(({r,c,won})=>{ const [x,y]=mapXY(r[3],r[4]); const col=won?"#22394A":c>0?"#C1602B":"#9D8A71";
         return `<g class="reg" data-reg="${r[0]}" tabindex="0" role="button" aria-label="${r[2]}: ${c}%"><circle cx="${x}" cy="${y}" r="17" fill="${col}" opacity=".18"/><circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${col}" stroke-width="2.5"/>
           <circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="${(69.1*c/100).toFixed(1)} 69.1" transform="rotate(-90 ${x} ${y})" opacity=".9"/>
