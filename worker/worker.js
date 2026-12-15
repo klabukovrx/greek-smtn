@@ -166,33 +166,134 @@ async function tgSend(env, chatId, text) {
     throw new Error(r.status === 403 ? "Бот не может написать: откройте чат с ботом и нажмите «Запустить»" : `Telegram: ${d.description || r.status}`);
   }
 }
-async function handleRemind(kind, state, user, env) {
-  if (!env.REMIND) return json({ error: "Напоминания не настроены: у воркера нет KV-привязки REMIND" }, 501, env);
-  const s = state || {};
+// ----- Лига друзей: недельный рейтинг по очкам -----
+const LG_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const LG_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+const LG_MAX = 30;
+const addDays = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const weekOf = (day) => addDays(day, -((new Date(day + "T12:00:00Z").getUTCDay() + 6) % 7));
+const ptsIn = (m, wk) => (m.week === wk ? m.pts || 0 : m.prevWeek === wk ? m.prevPts || 0 : 0);
+const medal = (i) => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
+async function board(env, code, wk, meId) {
+  const g = await env.REMIND.get("g:" + code, "json");
+  if (!g) return null;
+  const rows = [];
+  for (const id of g.members) {
+    const m = await env.REMIND.get("u:" + id, "json");
+    if (!m) continue;
+    rows.push({ id, name: m.name || "Друг", pts: ptsIn(m, wk), streak: m.streak || 0, today: !!m.last && m.last === localNow(m.tz).day, me: id === meId });
+  }
+  rows.sort((a, b) => b.pts - a.pts || b.streak - a.streak);
+  return { code, members: rows.map(({ id, ...r }) => r) };
+}
+async function leagueLine(env, s, day) {
+  if (!s.league) return "";
+  const b = await board(env, s.league, weekOf(day), s.chat);
+  if (!b || b.members.length < 2) return "";
+  const i = b.members.findIndex((m) => m.me), lead = b.members[0];
+  if (i === 0) {
+    const second = b.members[1];
+    return `\n\n🏁 Ты лидер недели: ${lead.pts} очков. ${second.name} отстаёт на ${lead.pts - second.pts} — не расслабляйся!`;
+  }
+  return `\n\n🏁 Гонка недели: ты ${i + 1}-й из ${b.members.length}. ${lead.name} впереди — ${lead.pts} очков против твоих ${b.members[i].pts}.`;
+}
+async function newCode(env) {
+  for (let t = 0; t < 8; t++) {
+    const r = crypto.getRandomValues(new Uint8Array(6));
+    const code = [...r].map((x) => LG_ABC[x % LG_ABC.length]).join("");
+    if (!(await env.REMIND.get("g:" + code))) return code;
+  }
+  throw new Error("Не удалось создать код");
+}
+async function leaveLeague(env, rec) {
+  if (!rec.league) return;
+  const g = await env.REMIND.get("g:" + rec.league, "json");
+  if (g) {
+    g.members = g.members.filter((x) => x !== rec.chat);
+    if (g.members.length) await env.REMIND.put("g:" + rec.league, JSON.stringify(g));
+    else await env.REMIND.delete("g:" + rec.league);
+  }
+  rec.league = "";
+}
+async function notifyOvertaken(env, rec, oldPts) {
+  if (!rec.league || rec.pts <= oldPts) return;
+  const g = await env.REMIND.get("g:" + rec.league, "json");
+  if (!g) return;
+  for (const id of g.members) {
+    if (id === rec.chat) continue;
+    const m = await env.REMIND.get("u:" + id, "json");
+    if (!m || m.week !== rec.week || !m.pts || m.hour < 0) continue;
+    if (!(oldPts <= m.pts && rec.pts > m.pts)) continue;
+    const day = localNow(m.tz).day;
+    const n = m.ovtDay === day ? m.ovtN || 0 : 0;
+    if (n >= 2) continue;
+    m.ovtDay = day; m.ovtN = n + 1;
+    await env.REMIND.put("u:" + id, JSON.stringify(m));
+    try { await tgSend(env, id, `⚡ ${rec.name} обогнал(а) тебя в недельной гонке: ${rec.pts} против твоих ${m.pts}.\nОтветишь? Хватит пары тренировок.`); } catch (e) { console.log("ovt fail", e.message); }
+  }
+}
+async function handleSocial(kind, body, user, env) {
+  if (!env.REMIND) return json({ error: "Не настроено хранилище: у воркера нет KV-привязки REMIND" }, 501, env);
+  const s = body.state || {};
   const int = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d);
   const key = "u:" + user.id;
   const prev = (await env.REMIND.get(key, "json")) || {};
-  const rec = {
-    chat: user.id,
-    tz: validTz(typeof s.tz === "string" ? s.tz.slice(0, 64) : ""),
-    hour: int(s.hour, -1, 23, 20),
-    last: DAY_RE.test(s.last || "") ? s.last : "",
-    doneDay: DAY_RE.test(s.doneDay || "") ? s.doneDay : "",
-    streak: int(s.streak, 0, 100000, 0),
-    freezes: int(s.freezes, 0, 2, 0),
-    best: int(s.best, 0, 100000, 0),
-    left: typeof s.left === "string" ? s.left.slice(0, 300) : "",
-    sentMain: prev.sentMain || "",
-    sentLate: prev.sentLate || "",
-  };
+  const rec = { ...prev, chat: user.id, name: [user.first_name, user.last_name ? user.last_name[0] + "." : ""].filter(Boolean).join(" ").slice(0, 32) || "Друг" };
+  if (body.state) {
+    Object.assign(rec, {
+      tz: validTz(typeof s.tz === "string" ? s.tz.slice(0, 64) : ""),
+      hour: int(s.hour, -1, 23, 20),
+      last: DAY_RE.test(s.last || "") ? s.last : "",
+      doneDay: DAY_RE.test(s.doneDay || "") ? s.doneDay : "",
+      streak: int(s.streak, 0, 100000, 0),
+      best: int(s.best, 0, 100000, 0),
+      freezes: int(s.freezes, 0, 2, 0),
+      left: typeof s.left === "string" ? s.left.slice(0, 300) : "",
+    });
+    const wk = DAY_RE.test(s.week || "") ? s.week : weekOf(localNow(rec.tz).day);
+    const pts = int(s.pts, 0, 1000000, 0);
+    if (prev.week && prev.week !== wk) { rec.prevWeek = prev.week; rec.prevPts = prev.pts || 0; }
+    rec.week = wk; rec.pts = pts;
+  }
+  const oldPts = prev.week === rec.week ? prev.pts || 0 : 0;
+  if (kind === "league_create") {
+    await leaveLeague(env, rec);
+    rec.league = await newCode(env);
+    await env.REMIND.put("g:" + rec.league, JSON.stringify({ members: [user.id], at: Date.now() }));
+  } else if (kind === "league_join") {
+    const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!LG_RE.test(code)) return json({ error: "Код — 6 латинских букв и цифр" }, 400, env);
+    const g = await env.REMIND.get("g:" + code, "json");
+    if (!g) return json({ error: "Лига с таким кодом не найдена" }, 404, env);
+    if (rec.league !== code) {
+      if (g.members.length >= LG_MAX) return json({ error: "В лиге уже максимум участников" }, 409, env);
+      await leaveLeague(env, rec);
+      g.members.push(user.id);
+      await env.REMIND.put("g:" + code, JSON.stringify(g));
+      rec.league = code;
+    }
+  } else if (kind === "league_leave") {
+    await leaveLeague(env, rec);
+  }
   await env.REMIND.put(key, JSON.stringify(rec));
+  if (kind === "remind") await notifyOvertaken(env, rec, oldPts);
   if (kind === "remind_test") {
     const { day } = localNow(rec.tz);
     const head = rec.hour < 0 ? "🔕 Напоминания выключены." : `✅ Напоминания включены: каждый день в ${rec.hour}:00, если ты ещё не занимался, и в 23:00 — если серия под угрозой.`;
-    const body = rec.hour < 0 ? "" : "\n\nВот так будет выглядеть напоминание:\n\n" + (reminderText(rec, day, false) || `🔥 Серия ${rec.streak} ${plDays(rec.streak)} — сегодня всё сделано, напоминать не буду.`);
-    try { await tgSend(env, user.id, head + body); } catch (e) { return json({ error: e.message }, 502, env); }
+    const sample = rec.hour < 0 ? "" : "\n\nВот так будет выглядеть напоминание:\n\n" + (reminderText(rec, day, false) || `🔥 Серия ${rec.streak} ${plDays(rec.streak)} — сегодня всё сделано, напоминать не буду.`) + (await leagueLine(env, rec, day));
+    try { await tgSend(env, user.id, head + sample); } catch (e) { return json({ error: e.message }, 502, env); }
   }
-  return json({ ok: true }, 200, env);
+  const league = rec.league ? await board(env, rec.league, rec.week || weekOf(localNow(rec.tz).day), user.id) : null;
+  return json({ ok: true, league }, 200, env);
+}
+async function weeklySummary(env, s, day) {
+  const last = addDays(weekOf(day), -7);
+  const b = await board(env, s.league, last, s.chat);
+  if (!b || b.members.length < 2 || !b.members.some((m) => m.pts > 0)) return null;
+  const i = b.members.findIndex((m) => m.me);
+  const list = b.members.slice(0, 10).map((m, k) => `${medal(k)} ${m.me ? "Ты" : m.name} — ${m.pts}`).join("\n");
+  const verdict = i === 0 ? "🏆 Ты победил на прошлой неделе! Защитишь титул?" : "Новая неделя — счёт обнулён. Отыграешься?";
+  return `🏁 Итоги недели в лиге:\n\n${list}\n\n${verdict}`;
 }
 async function runReminders(env) {
   if (!env.REMIND || !env.BOT_TOKEN) return;
@@ -203,6 +304,12 @@ async function runReminders(env) {
       const s = await env.REMIND.get(k.name, "json");
       if (!s || s.hour < 0) continue;
       const { day, hour } = localNow(s.tz);
+      if (s.league && hour === 10 && new Date(day + "T12:00:00Z").getUTCDay() === 1 && s.sentWeek !== day) {
+        s.sentWeek = day;
+        await env.REMIND.put(k.name, JSON.stringify(s));
+        const t = await weeklySummary(env, s, day);
+        if (t) { try { await tgSend(env, s.chat, t); } catch (e) { console.log("week fail", e.message); } }
+      }
       const late = hour === 23 && s.hour < 23;
       if (hour !== s.hour && !late) continue;
       const field = late ? "sentLate" : "sentMain";
@@ -210,7 +317,7 @@ async function runReminders(env) {
       const text = reminderText(s, day, late);
       s[field] = day;
       await env.REMIND.put(k.name, JSON.stringify(s));
-      if (text) { try { await tgSend(env, s.chat, text); } catch (e) { console.log("remind fail", e.message); } }
+      if (text) { try { await tgSend(env, s.chat, text + (late ? "" : await leagueLine(env, s, day))); } catch (e) { console.log("remind fail", e.message); } }
     }
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
@@ -232,11 +339,11 @@ export default {
       return json({ error: "Некорректный JSON" }, 400, env);
     }
     const { kind, prompt, initData } = body || {};
-    if (kind === "remind" || kind === "remind_test") {
+    // Напоминания и лига доступны любому пользователю бота (подпись Telegram проверяется), ИИ — только ALLOWED_USER_IDS.
+    if (["remind", "remind_test", "league", "league_create", "league_join", "league_leave"].includes(kind)) {
       const u = await verifyInitData(initData, env.BOT_TOKEN);
-      const ok = String(env.ALLOWED_USER_IDS || "").split(",").map((x) => x.trim()).filter(Boolean);
-      if (!u || !u.id || !ok.includes(String(u.id))) return json({ error: "Нет доступа" }, 403, env);
-      return handleRemind(kind, body.state, u, env);
+      if (!u || !u.id) return json({ error: "Откройте приложение из Telegram" }, 401, env);
+      return handleSocial(kind, body, u, env);
     }
     const schema = SCHEMAS[kind];
     if (!schema) return json({ error: "Неизвестный тип запроса" }, 400, env);

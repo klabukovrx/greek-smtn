@@ -316,6 +316,7 @@ function renderCamp(){
   </div>
 
   ${trainersHTML()}
+  ${leagueBox()}
 
   <div class="grid3">
     <div>

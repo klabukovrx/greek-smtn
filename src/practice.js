@@ -295,8 +295,8 @@ function showStreak(){
     <div class="week">${week}</div>
     ${goal?`<div class="sgoal"><span>До цели <b>${goal} ${plDays(goal)}</b></span><span class="num">${goal-cur} ${plDays(goal-cur)}</span></div><div class="pbar"><i style="width:${100*cur/goal}%"></i></div>`:""}
     <div class="sfrz"><span>❄️ Заморозки: <b>${st.streak.freezes}/2</b></span><span class="note">+1 за каждые 5 дней занятий · спасают серию при пропуске</span></div>
-    <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">Гонка с собой</h3><div class="orn"></div></div>
-    ${raceHTML(S)}
+    <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">${Remind.on&&LEAGUE?"Гонка недели":"Гонка с собой"}</h3><div class="orn"></div></div>
+    ${Remind.on&&LEAGUE?leagueBox():raceHTML(S)+leagueBox()}
     <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">Задание дня · +50 XP</h3><div class="orn"></div></div>
     <div class="objs">${tasksHTML(dq,true)}</div>
     <div class="sbtns"><button class="btn pa" data-p="warm">Разминка · 10 вопросов</button><button class="btn pa" data-close>Позже</button></div>
@@ -313,14 +313,62 @@ const Remind = {
     const st=stats(), S=st.S, today=dayKey(Date.now()), dq=dailyStatus(S,today);
     return { tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Nicosia"), hour:this.hour,
       last:S.length?dayKey(S[S.length-1].at):"", streak:st.streak.cur, best:st.streak.best, freezes:st.streak.freezes,
+      week:mondayKey(), pts:weekPts(S,0),
       doneDay:dq.done?today:"", left:dq.tasks.filter(t=>!t.ok).map(t=>"• "+t.t+" ("+t.cur+"/"+t.max+")").join("\n") };
   },
-  async send(kind){
-    const r=await fetch(CONFIG.aiUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind,initData:TG.initData,state:this.state()})});
-    const d=await r.json().catch(()=>null); if(!r.ok) throw new Error((d&&d.error)||("HTTP "+r.status)); return d;
+  async send(kind,extra){
+    const r=await fetch(CONFIG.aiUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind,initData:TG.initData,state:this.state(),...(extra||{})})});
+    const d=await r.json().catch(()=>null); if(!r.ok) throw new Error((d&&d.error)||("HTTP "+r.status));
+    if(d&&"league" in d) setLeague(d.league);
+    return d;
   },
-  sync(){ if(this.on) this.send("remind").catch(()=>{}); }
+  sync(){
+    if(!this.on) return;
+    const sp=String((TG.initDataUnsafe&&TG.initDataUnsafe.start_param)||"").toUpperCase();
+    if(/^[A-HJ-NP-Z2-9]{6}$/.test(sp)&&lsGet("greek-lg-sp","")!==sp&&!(LEAGUE&&LEAGUE.code===sp)){ lsSet("greek-lg-sp",sp); return this.send("league_join",{code:sp}).then(()=>confetti()).catch(()=>this.send("remind").catch(()=>{})); }
+    this.send("remind").catch(()=>{});
+  }
 };
+/* --- Лига друзей --- */
+const BOT_NAME="Greeksmtnbot";
+let LEAGUE=lsGet("greek-league",undefined);
+function mondayKey(){ const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dayKey(+d); }
+function setLeague(l){ LEAGUE=l||null; lsSet("greek-league",LEAGUE); document.querySelectorAll("[data-league-box]").forEach(el=>el.innerHTML=leagueInner()); }
+function leagueBox(){ return Remind.on?`<div class="lgbox" data-league-box>${leagueInner()}</div>`:""; }
+function leagueInner(){
+  if(LEAGUE===undefined) return `<p class="note">🏁 Загружаю лигу друзей…</p>`;
+  if(!LEAGUE) return `<div class="lgh"><b>🏁 Лига друзей</b><span class="note">Соревнуйся с друзьями: кто наберёт больше очков за неделю. Бот сообщит, если тебя обгонят.</span></div>
+    <div class="lgbtns"><button class="btn em" data-lg="create">Создать лигу</button><button class="btn pa" data-lg="showjoin">У меня есть код</button></div>
+    <div class="lgjoin" hidden><input maxlength="6" placeholder="КОД" autocapitalize="characters" autocomplete="off" aria-label="Код лиги"><button class="btn" data-lg="join">Вступить</button></div><p class="note lgmsg"></p>`;
+  const M=LEAGUE.members||[], md=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
+  const me=M.findIndex(m=>m.me), lead=M[0];
+  const msg=M.length<2?"Пока ты один — позови друга, иначе соревноваться не с кем.":me===0?(M[1].pts===lead.pts?"Ничья! Один верный ответ — и ты впереди.":`Ты лидер! Отрыв — ${lead.pts-M[1].pts} очков.`):`До ${esc(lead.name)} — ${lead.pts-M[me].pts+1} очков. Это ${Math.ceil((lead.pts-M[me].pts+1)/10)} верных ответов.`;
+  return `<div class="lgh"><b>🏁 Лига недели</b><span class="note">код <b class="num">${esc(LEAGUE.code)}</b> · обнуляется в понедельник</span></div>
+    <div class="lgrows">${M.map((m,i)=>`<div class="lgr ${m.me?"me":""}"><span class="pl">${md(i)}</span><span class="nm">${esc(m.name)}${m.me?" · ты":""}</span><span class="lgs">🔥${m.streak}${m.today?" <i title='Занимался сегодня'>✓</i>":""}</span><b class="num">${m.pts}</b></div>`).join("")}</div>
+    <p class="note lgnote">${msg}</p>
+    <div class="lgbtns"><button class="btn em" data-lg="invite">Позвать друга</button><button class="linkbtn" data-lg="leave">Выйти из лиги</button></div><p class="note lgmsg"></p>`;
+}
+async function leagueAct(b){
+  const box=b.closest("[data-league-box]"), msg=box&&box.querySelector(".lgmsg"), say=t=>{ if(msg) msg.textContent=t; };
+  const a=b.dataset.lg;
+  try{
+    if(a==="showjoin"){ const j=box.querySelector(".lgjoin"); j.hidden=false; j.querySelector("input").focus(); return; }
+    if(a==="create"){ say("Создаю…"); await Remind.send("league_create"); return; }
+    if(a==="join"){ const code=box.querySelector(".lgjoin input").value.trim(); say("Вступаю…"); await Remind.send("league_join",{code}); confetti(); return; }
+    if(a==="invite"){
+      const url=`https://t.me/${BOT_NAME}?startapp=${LEAGUE.code}`, text=`Давай соревноваться в греческом! 🇬🇷 Открой бота и вступи в мою лигу — код ${LEAGUE.code}`;
+      try{ navigator.clipboard.writeText(LEAGUE.code).catch(()=>{}); }catch(e){}
+      if(TG&&TG.openTelegramLink) TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+      say("Код "+LEAGUE.code+" скопирован. Друг открывает бота → кнопка приложения → «У меня есть код»."); return;
+    }
+    if(a==="leave"){
+      const go=()=>Remind.send("league_leave").catch(e=>say("Не получилось: "+e.message));
+      if(TG&&TG.showConfirm) TG.showConfirm("Выйти из лиги? Твои очки останутся, но друзья перестанут тебя видеть.",ok=>{ if(ok) go(); }); else if(confirm("Выйти из лиги?")) go();
+      return;
+    }
+  }catch(e){ say("Не получилось: "+e.message); }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-lg]"); if(b) leagueAct(b); });
 function remindHTML(){
   if(!Remind.on) return "";
   const h=Remind.hour;
