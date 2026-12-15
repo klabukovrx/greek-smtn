@@ -166,7 +166,7 @@ function achievements(A=attempts){
    ["back","Επιστροφή","Вернись после перерыва","bronze",st.streak.comeback.size,1],
    ["frz","Χειμώνας","Серию спасла заморозка","silver",st.streak.frozen.size,1],
    ["cyall","Κατακτητής","Захвати все 5 регионов Кипра","gold",CY_REG.filter(r=>regionState(r[0],srState(A)).won).length,5],
-   ["boss1","Δρακοκτόνος","Победи босса недели","silver",bossWins(S),1],
+   ["boss1","Δοκιμή","Сдай пробный экзамен недели на 70%","silver",bossWins(S),1],
    ["chat3","Κουβέντα","Пройди 3 переписки","bronze",cnt("chat"),3],
    ["chatall","Ντόπιος","Все переписки без единой ошибки","gold",CHATS.filter((c,i)=>A.some(a=>a.topic==="chat"&&a.sc===i&&a.correct===a.total)).length,CHATS.length],
    ["blz","Αστραπή","Молния: 20 верных за минуту","silver",Math.max(0,...S.filter(s=>s.mode==="blitz").map(s=>s.correct)),20],
@@ -664,7 +664,7 @@ async function finishQuiz(){
     </div>
     ${res.html}
     ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${x.a===-1?"не знаю":esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
-    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё пилюля":"Ещё раз"}</button></div></div>`;
+    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё тренировка":"Ещё раз"}</button></div></div>`;
   Q.done=true;
   document.getElementById("quiz").scrollTop=0;
   if(Store.mode!=="db") renderAll();

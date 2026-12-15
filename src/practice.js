@@ -25,7 +25,7 @@ const DRILLS = {
  "c-gen":{t:"Какой род",g:"♂♀",d:"των πόλεων → женский",tid:"nforms",ty:["gen"]}
 };
 function drillItems(key){
-  if(key==="micro") return {title:"Пилюля дня",items:pilotItems(5)};
+  if(key==="micro") return {title:"Тренировка дня",items:pilotItems(5)};
   if(key==="warm"){
     const w=[...shuffle(mistakeIds()).slice(0,2).map(getQ)];
     shuffle(QUEST_TOPICS).slice(0,2).forEach(id=>{ const t=topicById(id); if(t&&t.q.length) w.push(getQ(pick(id,1)[0])); });
@@ -217,12 +217,12 @@ function nextStep(){
   const r=getResume();
   if(r){ const left=r.ids.length-r.ans.length; return {t:left>0?`Закончить «${r.title}»`:`Итоги «${r.title}»`, d:left>0?`осталось ${left} из ${r.ids.length} — начатое бросать жалко`:"все ответы даны — забери XP", go:resumeQuiz}; }
   const st=ST||stats(), today=dayKey(Date.now()), dq=dailyStatus(st.S,today), studied=st.S.some(s=>dayKey(s.at)===today);
-  if(!studied) return {t:"Пилюля дня · 5 вопросов",d:st.streak.cur?`2 минуты — спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"2 минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  if(!studied) return {t:"Тренировка дня · 5 вопросов",d:st.streak.cur?`2 минуты — спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"2 минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
   const pd=pillsDone(), pn=pillsToday();
-  if(pd<pn) return {t:"Ещё одна пилюля",d:`норма сегодня — ${pn}: ты немного отстаёшь от плана к экзамену`,go:()=>startQuiz("drill","micro")};
+  if(pd<pn) return {t:"Ещё одна тренировка",d:`норма сегодня — ${pn}: ты немного отстаёшь от плана к экзамену`,go:()=>startQuiz("drill","micro")};
   const t=dq.tasks.find(x=>!x.ok);
   if(t) return {t:t.t,d:`задание дня ${dq.tasks.filter(x=>x.ok).length}/${dq.tasks.length} · +50 XP за все`,go:()=>runTask(t.go)};
-  return {t:"Ещё пилюля",d:"норма выполнена — это уже бонус к готовности",go:()=>startQuiz("drill","micro")};
+  return {t:"Ещё тренировка",d:"норма выполнена — это уже бонус к готовности",go:()=>startQuiz("drill","micro")};
 }
 function nextHTML(){ const n=nextStep(); return `<button class="nextcta" data-next><span class="pl">▶</span><span><b>${esc(n.t)}</b><i>${esc(n.d)}</i></span></button>`; }
 let mainBtnBound=false;

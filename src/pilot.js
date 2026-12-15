@@ -1,5 +1,5 @@
 /* ===================== АВТОПИЛОТ К ЭКЗАМЕНАМ ===================== */
-/* Интервальное повторение (Лейтнер), «пилюля дня», отсчёт до экзаменов, карта Кипра, путь к A2, босс недели. */
+/* Интервальное повторение (Лейтнер), «тренировка дня», отсчёт до экзаменов, карта Кипра, путь к A2, пробный экзамен недели. */
 const PILOT_START = "2026-12-15";
 const SR_DAYS = [0,1,3,7,14,30];
 const EXAMS = [
@@ -77,13 +77,13 @@ function pilotHTML(){
       <div class="xh"><span class="xi">${e.ico}</span><span><b>${e.t}</b><button class="linkbtn xdate" data-xdate="${e.id}">${new Date(examDate(e)+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})} ✎</button></span><span class="xd num">${past?"✓":d}<i>${past?"сдан?":plDays(d)}</i></span></div>
       <div class="xr"><div class="xbar"><i style="width:${r}%;background:${r>=70?"var(--teal)":r>=p.expect?"var(--gold)":"var(--ember)"}"></i><s style="left:${p.expect}%" title="Где нужно быть сегодня"></s></div><b class="num">${r}%</b></div>
       ${regHTML(e)}
-      <div class="xs note">${past?"Дата прошла — поменяй, если экзамен перенесли":r>=70?"Готов! Поддерживай пилюлями":p.behind?`⚠️ Отстаёшь: сегодня надо быть на ${p.expect}%`:`📈 В графике (план на сегодня — ${p.expect}%)`}</div>
+      <div class="xs note">${past?"Дата прошла — поменяй, если экзамен перенесли":r>=70?"Готов! Поддерживай ежедневными тренировками":p.behind?`⚠️ Отстаёшь: сегодня надо быть на ${p.expect}%`:`📈 В графике (план на сегодня — ${p.expect}%)`}</div>
     </div>`;}).join("");
   const need=pillsToday(), done=pillsDone();
   return `<div class="pilot">
     <div class="xcds">${cards}</div>
     ${nextHTML()}
-    <p class="note pnorm">${done>=need?`✅ Норма на сегодня выполнена (пилюль: ${done} из ${need}). Всё остальное — бонус.`:`Норма на сегодня: <b>${need} ${need===1?"пилюля":"пилюли"}</b> по 5 вопросов (сделано ${done}). Приложение само решает, что повторить и что выучить.`}</p>
+    <p class="note pnorm">${done>=need?`✅ Норма на сегодня выполнена (тренировок: ${done} из ${need}). Всё остальное — бонус.`:`Норма на сегодня: <b>${need} ${need===1?"тренировка":"тренировки"}</b> по 5 вопросов (сделано ${done}). Приложение само решает, что повторить и что выучить.`}</p>
   </div>`;
 }
 
@@ -125,24 +125,24 @@ function odysseyHTML(){
     <div class="otrack"><div class="oline"><i style="width:${pos}%"></i></div>
       ${ports.map((p,i)=>`<span class="op ${i<=lv.idx?"on":""}" style="left:${i*25}%"><b>${p}</b></span>`).join("")}
       <span class="ship" style="left:${pos}%">⛵</span></div>
-    <p class="note" style="margin:0;text-align:center">Сейчас ты в порту <b>${lv.band}</b>. До A2 — ${Math.max(0,75-lv.a2)} пунктов мастерства. Каждая пилюля двигает кораблик.</p>
+    <p class="note" style="margin:0;text-align:center">Сейчас ты в порту <b>${lv.band}</b>. До A2 — ${Math.max(0,75-lv.a2)} пунктов мастерства. Каждая тренировка двигает кораблик.</p>
   </div>`;
 }
 
-/* --- Босс недели: пробный экзамен --- */
+/* --- Пробный экзамен недели --- */
 function weekStartTs(off=0){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)-7*off); return +d; }
 function bossKind(){ return daysTo("cy")>=0?"cyexam":"exam"; }
 function bossBest(kind){ const a=weekStartTs(); return Math.max(0,...sessions().filter(s=>s.mode===kind&&s.at>=a&&s.total>=10).map(s=>Math.round(100*s.correct/s.total))); }
 function bossWins(S){ const w=new Set(); S.filter(s=>(s.mode==="exam"||s.mode==="cyexam")&&s.total>=10&&s.correct/s.total>=.7).forEach(s=>{ const d=new Date(s.at); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); w.add(s.mode+dayKey(+d)); }); return w.size; }
 function bossHTML(){
-  const kind=bossKind(), best=bossBest(kind), hp=Math.max(0,Math.round(100-100*best/70)), dead=best>=70;
-  const name=kind==="cyexam"?"Страж Кипра":"Сфинкс A2";
+  const kind=bossKind(), best=bossBest(kind), dead=best>=70, prog=Math.min(100,Math.round(100*best/70));
+  const name=kind==="cyexam"?"по Кипру":"по греческому A2";
   const daysLeft=7-((new Date().getDay()+6)%7);
   return `<div class="boss ${dead?"dead":""}">
-    <div class="bh"><span class="bi">${dead?"💀":kind==="cyexam"?"🗿":"🦁"}</span><span><b>Босс недели: ${name}</b><i>${dead?"Побеждён! Новый босс — в понедельник":`Пробный экзамен · победа от 70% · осталось ${daysLeft} ${plDays(daysLeft)}`}</i></span></div>
-    <div class="hp"><i style="width:${hp}%"></i><span class="num">HP ${hp}%</span></div>
-    <div class="bf"><span class="note">${best?`Лучший удар на этой неделе: ${best}%`:"Ещё ни одного удара на этой неделе"} · награда +150 XP</span>
-      ${dead?"":`<button class="btn em" data-boss="${kind}">⚔️ Сразиться</button>`}</div>
+    <div class="bh"><span class="bi">${dead?"🏆":"📝"}</span><span><b>Пробный экзамен недели</b><i>${dead?`Сдан на ${best}% — следующий в понедельник`:`Экзамен ${name} · зачёт от 70% · осталось ${daysLeft} ${plDays(daysLeft)}`}</i></span></div>
+    <div class="hp"><i style="width:${prog}%"></i><span class="num">${best?`Лучший результат: ${best}% из нужных 70%`:"На этой неделе ещё не сдавал"}</span></div>
+    <div class="bf"><span class="note">Награда за зачёт: +150 XP</span>
+      ${dead?"":`<button class="btn em" data-boss="${kind}">Сдать пробный экзамен</button>`}</div>
   </div>`;
 }
 function pilotExtraHTML(){ return `<div class="pgrid">${cyMapHTML()}<div class="pcol">${bossHTML()}${odysseyHTML()}</div></div>`; }
