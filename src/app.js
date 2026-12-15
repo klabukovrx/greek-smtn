@@ -303,7 +303,7 @@ function renderCamp(){
     </div></div>
 
     <div class="quest">
-      <div class="eyebrow">Текущий квест · уроки 43–48</div>
+      <div class="eyebrow">Текущий квест · уроки 43–49</div>
       <h1>Αόριστος <span class="muted" style="font-weight:500">и рождественские покупки</span></h1>
       <div class="orn l"></div>
       <p>Что ты делал вчера? Έγραψα, άνοιξα, έκλεισα, ρώτησα — аорист по правилам основы (-ψα, -ξα, -σα). Плюс родительный падеж (του Νίκου, 25 Μαρτίου) и магазин из главы 7 ΚΛΙΚ: «Τι νούμερο φοράτε;». Сдай три испытания на 80% и выше, чтобы закрыть квест и получить лавры.</p>
@@ -498,7 +498,7 @@ function renderCodex(){
           <textarea id="xfer" class="xfer" rows="4" placeholder="Вставь сюда код прогресса…"></textarea>
           <div class="actions" style="margin-top:8px"><button class="btn pa" id="xExport">Скопировать мой прогресс</button><button class="btn" id="xImport">Загрузить из поля</button></div>
           <p class="note" id="xMsg"></p></div>
-        <p class="note">Источник: Google Календарь и папка уроков на Google Диске (по 10 декабря 2026).</p>
+        <p class="note">Источник: Google Календарь и папка уроков на Google Диске (по 15 декабря 2026).</p>
       </div>
     </div>`;
 }
