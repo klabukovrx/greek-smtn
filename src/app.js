@@ -1,5 +1,6 @@
 /*@@DATA@@*/
 /*@@ACH@@*/
+/*@@PDATA@@*/
 
 /* ===================== ENVIRONMENT ===================== */
 const CONFIG = window.APP_CONFIG || {};
@@ -16,6 +17,7 @@ const TOK = {
   skills:["άκου","διάβασε","γράψε","μίλα","A2"],
   culture:["1960","Βουλή","Όλυμπος","Πάσχα","χαλλούμι","ΚΥ"]
 };
+[["verbs","είδα;"],["cases","των"],["lex","🍞"],["skills","💬"]].forEach(([b,t])=>{ TOK[b][ACH.find(x=>x.id===b).nodes.length-1]=t; });
 const BRANCH_META = [
   {id:"verbs", gr:"ΡΗΜΑΤΑ", ru:"Глаголы", g:"Ρ", pal:["#2F4C61","#C1602B","#E8B27A"]},
   {id:"cases", gr:"ΠΤΩΣΕΙΣ", ru:"Падежи", g:"Π", pal:["#6E9CB8","#D9C7A4","#C49B6E"]},
@@ -79,11 +81,6 @@ function sessions(A=attempts){
   A.forEach(a=>{ const k=a.s??a.at; const s=m.get(k)||{s:k,at:a.at,mode:a.mode,correct:0,total:0,dur:a.dur||null,topics:new Set()};
     s.correct+=a.correct; s.total+=a.total; s.at=Math.min(s.at,a.at); s.topics.add(a.topic); if(a.dur) s.dur=a.dur; m.set(k,s); });
   return [...m.values()].sort((a,b)=>a.at-b.at);
-}
-function dailyStatus(S, key){
-  const day=S.filter(s=>dayKey(s.at)===key);
-  const t1=day.length>=1, cor=day.reduce((x,s)=>x+s.correct,0), t2=cor>=20, t3=day.some(s=>QUEST_TOPICS.some(q=>s.topics.has(q)));
-  return {t1,t2,t3,cor,done:t1&&t2&&t3};
 }
 function streaks(S){
   const days=[...new Set(S.map(s=>dayKey(s.at)))].sort();
@@ -161,7 +158,13 @@ function achievements(A=attempts){
    ["cyall","Γνώστης της Κύπρου","Все 5 разделов культуры ≥ 80%","gold",CY_TOPICS.filter(t=>proven(t.id,A)).length,5],
    ["cyex","Πολιτισμός","Пробный экзамен по культуре ≥ 70%","gold",p("cyexam"),1],
    ["owl","Η κουκουβάγια της Αθηνάς","Испытание после 23:00","bronze",hour(h=>h>=23||h<4)?1:0,1],
-   ["fast","Ερμής","10 вопросов быстрее минуты","silver",fast?1:0,1]
+   ["fast","Ερμής","10 вопросов быстрее минуты","silver",fast?1:0,1],
+   ["chat3","Κουβέντα","Пройди 3 переписки","bronze",cnt("chat"),3],
+   ["chatall","Ντόπιος","Все переписки без единой ошибки","gold",CHATS.filter((c,i)=>A.some(a=>a.topic==="chat"&&a.sc===i&&a.correct===a.total)).length,CHATS.length],
+   ["blz","Αστραπή","Молния: 20 верных за минуту","silver",Math.max(0,...S.filter(s=>s.mode==="blitz").map(s=>s.correct)),20],
+   ["nouns","Λεξικό","Слова в картинках ≥ 80%","silver",p("nouns"),1],
+   ["vf","Ρήματα","Глаголы: узнай форму ≥ 80%","silver",p("vforms"),1],
+   ["nf","Πτώσεις και γένη","Род и падеж ≥ 80%","silver",p("nforms"),1]
   ];
   return D.map(([id,gr,ru,tier,cur,max])=>({id,gr,ru,tier,cur:Math.min(cur,max),max,got:cur>=max}));
 }
@@ -261,7 +264,7 @@ function renderHud(){
     <div class="pill" title="Опыт">${ICON.coin}<b class="num">${ST.xp}</b><span>XP</span></div>
     <div class="pill" title="Уроков пройдено">${ICON.scroll}<b class="num">${LESSON_N}</b><span>уроков</span></div>
     <div class="pill" title="Навыков освоено">${ICON.laurel}<b class="num">${ST.skills}</b><span>лавров</span></div>
-    <div class="pill" title="Серия дней">${ICON.flame}<b class="num">${ST.streak.cur}</b><span>дн. подряд</span></div>`;
+    <div class="pill" title="Ударный режим" data-trainer="streak" style="cursor:pointer">${ICON.flame}<b class="num">${ST.streak.cur}</b><span>дн. подряд</span></div>`;
   document.getElementById("rankMini").innerHTML = `<div><div class="t">${ST.rank[1]}</div><div class="s">${ST.rank[2]} · уровень ${ST.L}</div></div><div class="dia" style="width:52px;height:52px"><b>${ST.L}</b></div>`;
 }
 function pctColor(m){ return m===null?"var(--muted)":m>=80?"var(--teal)":m>=55?"var(--gold)":"var(--bad)"; }
@@ -305,13 +308,14 @@ function renderCamp(){
     </div>
   </div>
 
+  ${trainersHTML()}
+
   <div class="grid3">
     <div>
       <div class="panel-title"><h3>Задание дня</h3><div class="orn"></div></div>
+      <p class="note" style="margin:0 0 4px">Новые задания каждый день · нажми, чтобы начать</p>
       <div class="objs">
-        <div class="obj"><span class="chk ${dq.t1?"on":""}"></span><span>Пройти любое испытание</span><span class="v">${dq.t1?"✓":"0/1"}</span></div>
-        <div class="obj"><span class="chk ${dq.t2?"on":""}"></span><span>Дать 20 верных ответов</span><span class="v num">${Math.min(dq.cor,20)}/20</span></div>
-        <div class="obj"><span class="chk ${dq.t3?"on":""}"></span><span>Испытание по текущему квесту</span><span class="v">${dq.t3?"✓":"0/1"}</span></div>
+        ${tasksHTML(dq,true)}
         <div class="obj"><span></span><span class="muted">Награда</span><span class="v ember">${dq.done?"получено · +50 XP":"+50 XP"}</span></div>
       </div>
     </div>
@@ -392,19 +396,20 @@ const FILTERS=[["all","Все"],["quest","Квест"],["weak","Подтянут
 function trialCard(t){
   const m=mastery(t.id); const cls=m===null?"none":m>=80?"good":m>=55?"mid":"low";
   const needAI=!!t.ai, aiOK=AI.ready;
-  const meta = t.ai==="write" ? "Задание как на экзамене · проверяет ИИ" : t.ai==="speak" ? "Диалог с ИИ в живой ситуации" : t.id==="listen" ? `${t.q.length} фраз на слух` : `${esc(t.from)} · ${t.q.length} вопросов`;
+  const meta = t.ai==="write" ? "Задание как на экзамене · проверяет ИИ" : t.ai==="speak" ? "Диалог с ИИ в живой ситуации" : t.run==="chat" ? `${CHATS.length} ситуаций в мессенджере · без ИИ` : t.id==="listen" ? `${t.q.length} фраз на слух` : `${esc(t.from)} · ${t.q.length} вопросов`;
   return `<div class="tcard" data-test="${t.id}" tabindex="0" role="button" aria-label="Испытание: ${esc(t.t)}">
     ${art(t.id)}
     <div class="body"><h3>${esc(t.t)}</h3><div class="orn"></div>
       <p>${meta} · ${t.lvl==="CY"?"Кипр":t.lvl}</p>
       <div class="foot"><span class="mast ${cls} num">${m===null?"Не пройдено":m+"%"+(m>=80?" · освоено":"")}</span><span class="reward">до +${needAI?115:10*Math.min(10,t.q.length)+55} XP</span></div>
-      <div class="foot">${!needAI&&aiOK?`<button class="btn gh" data-gen="${t.id}">Оракул: новые вопросы</button>`:needAI&&!aiOK?`<span class="note" style="color:#C9B99C">${AI_HINT()}</span>`:"<span></span>"}<button class="btn em" data-test="${t.id}" ${needAI&&!aiOK?"disabled":""}>Начать</button></div>
+      <div class="foot">${!needAI&&aiOK&&t.q.length&&!t.trainer?`<button class="btn gh" data-gen="${t.id}">Оракул: новые вопросы</button>`:needAI&&!aiOK?`<span class="note" style="color:#C9B99C">${AI_HINT()}</span>`:"<span></span>"}<button class="btn em" data-test="${t.id}" ${needAI&&!aiOK?"disabled":""}>Начать</button></div>
     </div></div>`;
 }
 function renderTrials(){
   const list = TOPICS.filter(t=> trialFilter==="all" || (trialFilter==="weak" ? t.st!=="next" && (mastery(t.id)??0)<80 : trialFilter==="quest" ? QUEST_TOPICS.includes(t.id) : trialFilter==="skill" ? t.skill : t.lvl===trialFilter && !t.skill));
   const mi = mistakeIds().length;
   document.getElementById("s-trials").innerHTML = `
+    ${trainersHTML()}
     <div class="banners">
       <div class="tcard banner"><div class="body"><div class="dia"><b>Δ</b></div><div class="bt">
         <h3>Диагностика</h3><p>24 вопроса из всех разделов языка. Определяет уровень A1.1 → A2.</p><div class="reward">до +390 XP</div>
@@ -525,6 +530,7 @@ function launch(tid){
   const t=topicById(tid); if(!t) return;
   if(t.ai==="write") return startWrite();
   if(t.ai==="speak") return startSpeak();
+  if(t.run==="chat") return startChat();
   startQuiz("topic",tid);
 }
 
@@ -532,7 +538,7 @@ function launch(tid){
 function qid(tid,i){return tid+":"+i;}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function getQ(id){const [tid,i]=id.split(":");const t=topicById(tid);if(!t)return null;const q=t.q[+i];return q?{id,tid,q:q[0],opts:q[1],ex:q[2]}:null;}
-const qText = it => it.q.startsWith("say:") ? "На слух: «"+it.q.slice(4)+"»" : it.q;
+const qText = it => it.q.startsWith("say:") ? "На слух: «"+it.q.slice(4)+"»" : it.q.startsWith("pic:") ? "Картинка "+it.q.slice(4) : it.q.replace("\n"," ");
 function mistakeIds(){
   const last={};
   attempts.slice().sort((a,b)=>a.at-b.at).forEach(a=>{(a.wrong||[]).forEach(w=>last[w]=a.at);(a.right||[]).forEach(r=>{if(last[r]!==undefined&&last[r]<a.at)delete last[r];});});
@@ -550,11 +556,13 @@ function startQuiz(kind,arg){
   else if(kind==="cyexam"){title="Пробный экзамен по культуре Кипра";CY_TOPICS.forEach(t=>pick(t.id,4).forEach(id=>items.push(getQ(id))));items=shuffle(items);}
   else if(kind==="mistakes"){title="Работа над ошибками";items=shuffle(mistakeIds()).slice(0,15).map(getQ);}
   else if(kind==="gen"){title=arg.title;items=arg.items;}
+  else if(kind==="drill"){const d=drillItems(arg);title=d.title;items=d.items;}
+  else if(kind==="blitz"){title="⚡ Молния · 60 секунд";items=blitzItems();}
   else if(kind==="unit"){const u=KLIK[arg];title="ΚΛΙΚ "+u.b+" · "+(u.u?"глава "+u.u:"вводная")+" · "+u.gr;const ts=u.topics.filter(id=>(topicById(id)||{q:[]}).q.length);const per=Math.max(2,Math.ceil(12/ts.length));ts.forEach(id=>pick(id,per).forEach(x=>items.push(getQ(x))));items=shuffle(items).slice(0,12);}
   items=items.filter(Boolean).map(it=>({...it,order:shuffle(it.opts.map((o,i)=>i))}));
   if(!items.length) return;
-  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),unitId:kind==="unit"?arg:null,start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
-  openOverlay(); drawQ();
+  Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),unitId:kind==="unit"?arg:null,drill:kind==="drill"?arg:null,start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
+  openOverlay(); if(kind==="blitz") blitzStart(); drawQ();
 }
 function answer(oi){
   if(!Q||Q.answers[Q.i]!==undefined) return;
@@ -562,34 +570,41 @@ function answer(oi){
   if(oi===0){Q.combo++;Q.bestCombo=Math.max(Q.bestCombo,Q.combo);Q.xp+=10;} else Q.combo=0;
   haptic(oi===0);
   drawQ();
+  if(Q.kind==="blitz") setTimeout(blitzNext, oi===0?350:1100);
 }
 function drawQ(){
   const it=Q.items[Q.i], ans=Q.answers[Q.i], N=Q.items.length, p=100*(Q.i+(ans!==undefined?1:0))/N;
-  const isListen=it.q.startsWith("say:"), text=isListen?it.q.slice(4):it.q;
+  const isListen=it.q.startsWith("say:"), isPic=it.q.startsWith("pic:"), text=isListen?it.q.slice(4):isPic?it.q.slice(4):it.q;
+  const split=!isListen&&!isPic&&TRAINER_TIDS.includes(it.tid)&&text.includes("\n"), lines=text.split("\n");
   const long=!isListen && (text.length>90 || text.includes("\n"));
   document.getElementById("quizIn").innerHTML=`
     <div class="qtop"><div><div class="eyebrow">Испытание</div><div class="t">${esc(Q.title)}</div></div>
-      <div class="meta"><span class="num">${Q.i+1} / ${N}</span>${Q.combo>=2?`<span class="combo num">Серия ×${Q.combo}</span>`:""}<span class="xpgain num">+${Q.xp} XP</span></div></div>
+      <div class="meta">${Q.kind==="blitz"?`<span class="btimer num" id="btimer">${Math.max(0,Math.ceil((Q.end-Date.now())/1000))} с</span>`:""}<span class="num">${Q.i+1}${Q.kind==="blitz"?"":" / "+N}</span>${Q.combo>=2?`<span class="combo num">Серия ×${Q.combo}</span>`:""}<span class="xpgain num">+${Q.xp} XP</span></div></div>
     <div class="qprog"><i style="width:${p}%"></i><s style="left:${p}%"></s></div>
     ${Q.kind!=="topic"?`<div class="topicname">${esc((topicById(it.tid)||{}).t||"")}</div>`:""}
     ${isListen?`<div class="listen"><div class="lbtns"><button class="btn em big" data-q="play">${ICON.play} Прослушать</button><button class="btn pa" data-q="slow">Медленнее</button></div>
       ${ans!==undefined||Q.reveal?`<div class="qq">${esc(text)}</div>`:`<div class="qq muted">Что вы услышали?</div>`}
       ${!TTS||!elVoice?`<p class="note">${TTS?"Греческий голос не найден в системе — фразу прочитает голос по умолчанию. Добавьте греческий язык в настройках озвучки телефона.":"Браузер не умеет озвучивать текст."} <button class="linkbtn" data-q="reveal">Показать текст</button></p>`:""}</div>`
+    :isPic?`<div class="qpic">${text}</div><div class="qprompt">Что это?</div>`
+    :split?(lines[1].startsWith("(")?`<div class="qq" lang="el">${esc(lines[0])}</div><div class="qhint" lang="el">${esc(lines.slice(1).join(" "))}</div>`:`<div class="qprompt">${esc(lines[0])}</div><div class="qq qbig" lang="el">${esc(lines.slice(1).join(" "))}</div>`)
     :`<div class="qq ${long?"long":""}">${esc(text)}</div>`}
     <div class="opts">${it.order.map((oi,k)=>{let c="";if(ans!==undefined){if(oi===0)c="right";else if(oi===ans)c="wrong";else c="dim";}
       return `<button class="opt ${c}" data-opt="${oi}" ${ans!==undefined?"disabled":""}><kbd>${k+1}</kbd><span>${esc(it.opts[oi])}</span></button>`;}).join("")}</div>
     ${ans!==undefined?`<div class="expl"><div class="orn"></div><div class="v" style="color:${ans===0?"var(--teal)":"var(--bad)"}">${ans===0?"Σωστά! +10 XP":"Λάθος · верно: "+esc(it.opts[0])}</div><p>${esc(it.ex||"")}</p><div class="orn"></div></div>`:""}
     <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> Выйти</button>
-      ${ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<span class="note">Клавиши 1–4 — ответ</span>`}</div>`;
+      ${Q.kind==="blitz"?`<span class="note">Верно: ${Q.answers.filter(a=>a===0).length} · рекорд ${blitzBest()}</span>`:ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<span class="note">Клавиши 1–4 — ответ</span>`}</div>`;
   if(isListen && Q.spoken!==Q.i){ Q.spoken=Q.i; setTimeout(()=>say(text),250); }
-  if(ans!==undefined) document.getElementById("nextBtn").focus({preventScroll:true});
+  if(ans!==undefined&&Q.kind!=="blitz") document.getElementById("nextBtn").focus({preventScroll:true});
 }
 async function commit(recs){
   const before=stats(), achBefore=new Set(achievements().filter(a=>a.got).map(a=>a.id));
   const merged=[...attempts.filter(a=>!recs.some(r=>r.s===a.s&&r.topic===a.topic)),...recs];
   const after=stats(merged), achAfter=achievements(merged).filter(a=>a.got&&!achBefore.has(a.id));
   for(const r of recs) await Store.add(r);
+  const tk=dayKey(Date.now()), firstToday=!before.S.some(s=>dayKey(s.at)===tk), dqNow=!dailyStatus(before.S,tk).done&&dailyStatus(after.S,tk).done;
   return {gained:after.xp-before.xp, html:`
+    ${firstToday?`<div class="streakup">🔥 Серия: ${after.streak.cur} ${plDays(after.streak.cur)} подряд${after.streak.cur>1?" — так держать!":" — начало положено!"}</div>`:""}
+    ${dqNow?`<div class="streakup gold">★ Задание дня выполнено · +50 XP</div>`:""}
     ${after.L>before.L?`<div class="lvlup">Новый уровень ${after.L}${after.rank[1]!==before.rank[1]?" · "+after.rank[1]:""}</div>`:""}
     ${achAfter.length?`<div><div class="panel-title"><h3>Новые ачивки</h3><div class="orn"></div></div><div class="newach">${achAfter.map(a=>achHTML(a)).join("")}</div></div>`:""}`};
 }
@@ -597,12 +612,13 @@ async function finishQuiz(){
   const per={};
   Q.items.forEach((it,i)=>{const p=per[it.tid] ||= {correct:0,total:0,wrong:[],right:[]};p.total++;if(Q.answers[i]===0){p.correct++;if(!it.gen)p.right.push(it.id);}else if(!it.gen)p.wrong.push(it.id);});
   const now=Date.now(), dur=now-Q.start;
-  const recs=Object.entries(per).map(([topic,p],k)=>({topic,...p,at:now+k,s:now,dur,mode:Q.kind}));
+  const recs=Object.entries(per).map(([topic,p],k)=>({topic,...p,at:now+k,s:now,dur,mode:Q.kind,...(Q.drill?{drill:Q.drill}:{})}));
+  const bestBefore=Q.kind==="blitz"?blitzBest():0;
   const res=await commit(recs);
   const correct=Q.answers.filter(a=>a===0).length, N=Q.items.length, pct=Math.round(100*correct/N);
   const isExam=Q.kind==="exam"||Q.kind==="cyexam", pass=isExam?70:80;
   const wrong=Q.items.map((it,i)=>({it,a:Q.answers[i]})).filter(x=>x.a!==0);
-  const verdict=isExam?(pct>=70?"Экзамен сдан бы. Так держать — и закрепляй слабые темы.":"Пока ниже порога 70%. Разбери ошибки и потренируй слабые разделы."):pct>=80?"Испытание пройдено. Навык подтверждён.":pct>=55?"Неплохо. Повтори ошибки через пару дней.":"Испытание не пройдено. Открой конспект урока и попробуй снова.";
+  const verdict=Q.kind==="blitz"?(correct>bestBefore?`Новый рекорд: ${correct} верных за минуту!`:`${correct} верных за минуту. Рекорд — ${bestBefore}.`):isExam?(pct>=70?"Экзамен сдан бы. Так держать — и закрепляй слабые темы.":"Пока ниже порога 70%. Разбери ошибки и потренируй слабые разделы."):pct>=80?"Испытание пройдено. Навык подтверждён.":pct>=55?"Неплохо. Повтори ошибки через пару дней.":"Испытание не пройдено. Открой конспект урока и попробуй снова.";
   document.getElementById("quizIn").innerHTML=`
     <div class="res-hero">
       <div class="eyebrow">${esc(Q.title)}</div>
@@ -624,8 +640,8 @@ async function finishQuiz(){
   document.getElementById("quiz").scrollTop=0;
   if(Store.mode!=="db") renderAll();
 }
-function closeQuiz(){ try{ if(TTS) speechSynthesis.cancel(); }catch(e){} if(Q&&Q.rec) try{Q.rec.abort();}catch(e){} document.getElementById("quiz").hidden=true;document.body.style.overflow="";Q=null;renderAll();tgBack(); }
-function again(){const k=Q.kind,t=Q.topicId,uid=Q.unitId;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else if(k==="unit")startQuiz("unit",uid);else startQuiz(k);}
+function closeQuiz(){ if(Q&&Q.tick) clearInterval(Q.tick); try{ if(TTS) speechSynthesis.cancel(); }catch(e){} if(Q&&Q.rec) try{Q.rec.abort();}catch(e){} document.getElementById("quiz").hidden=true;document.body.style.overflow="";Q=null;renderAll();tgBack(); }
+function again(){const k=Q.kind,t=Q.topicId,uid=Q.unitId,dr=Q.drill;closeQuiz();if(k==="topic"||(k==="gen"&&t))launch(t);else if(k==="write")startWrite();else if(k==="speak")startSpeak();else if(k==="unit")startQuiz("unit",uid);else if(k==="drill")startQuiz("drill",dr);else startQuiz(k);}
 document.getElementById("quiz").addEventListener("click",e=>{
   const o=e.target.closest("[data-opt]"); if(o) return answer(+o.dataset.opt);
   const b=e.target.closest("[data-q]"); if(!b) return;
@@ -874,6 +890,8 @@ function initTelegram(){
   }catch(e){}
 }
 
+/*@@PRACTICE@@*/
+
 /* ===================== NAV + KEYS ===================== */
 const TABS=["camp","skills","trials","ach","codex"];
 let cur=lsGet("greek-game-tab","camp"); if(!TABS.includes(cur)) cur="camp";
@@ -908,10 +926,11 @@ document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   if(Q){
     if(e.key==="Escape") return closeQuiz();
+    if(Q.kind==="hub"||Q.kind==="chat"){ if(Q.done&&e.key==="Enter"){e.preventDefault();beginChat(Q.ci);} return; }
     if(Q.kind==="write"||Q.kind==="speak"){ if(Q.done&&e.key==="Enter"){e.preventDefault();again();} return; }
     if(Q.done){ if(e.key==="Enter"){e.preventDefault();again();} else if(e.code==="KeyR"&&mistakeIds().length){closeQuiz();startQuiz("mistakes");} return; }
     if(Q.answers[Q.i]===undefined && /^[1-4]$/.test(e.key)){ const oi=Q.items[Q.i].order[+e.key-1]; if(oi!==undefined) answer(oi); }
-    else if(Q.answers[Q.i]!==undefined && e.key==="Enter"){ e.preventDefault(); if(Q.i+1<Q.items.length){Q.i++;Q.reveal=false;drawQ();} else finishQuiz(); }
+    else if(Q.answers[Q.i]!==undefined && e.key==="Enter" && Q.kind!=="blitz"){ e.preventDefault(); if(Q.i+1<Q.items.length){Q.i++;Q.reveal=false;drawQ();} else finishQuiz(); }
     return;
   }
   if(e.target.closest&&e.target.closest("textarea,input")) return;
@@ -929,5 +948,6 @@ async function initRuntime(){
   if(ENV==="artifact"){ claude.use("sample").then(s=>{ sample=s; if(s&&!Q) renderAll(); }).catch(()=>{}); }
   await Store.init(list=>{ attempts=list; if(!Q) renderAll(); else if(Q.done) renderHud(); });
   if(!Q) renderAll();
+  setTimeout(maybeStreakPopup, ENV==="artifact"?1500:350);
 }
 renderAll(); showTab(cur); initRuntime();
