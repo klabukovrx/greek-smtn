@@ -2930,7 +2930,9 @@ function showStreak(){
 }
 /* --- Напоминания в Telegram (через воркер) --- */
 const Remind = {
-  get on(){ return ENV==="tg" && !!CONFIG.aiUrl; },
+  get can(){ return ENV==="tg" && !!CONFIG.aiUrl; },
+  get on(){ return this.can && lsGet("greek-social-ok",false)===true; },
+  mark(ok){ const was=this.on; lsSet("greek-social-ok",ok); if(was!==this.on&&!Q){ renderAll(); if(!document.getElementById("veil").hidden&&document.querySelector(".spop")) showStreak(); } },
   get hour(){ return lsGet("greek-remind-hour",20); },
   state(){
     const st=stats(), S=st.S, today=dayKey(Date.now()), dq=dailyStatus(S,today);
@@ -2941,12 +2943,15 @@ const Remind = {
   },
   async send(kind,extra){
     const r=await fetch(CONFIG.aiUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind,initData:TG.initData,state:this.state(),...(extra||{})})});
-    const d=await r.json().catch(()=>null); if(!r.ok) throw new Error((d&&d.error)||("HTTP "+r.status));
+    const d=await r.json().catch(()=>null);
+    if(r.status===400||r.status===501){ if(kind==="remind") this.mark(false); }
+    if(!r.ok) throw new Error((d&&d.error)||("HTTP "+r.status));
     if(d&&"league" in d) setLeague(d.league);
+    if(!this.on) this.mark(true);
     return d;
   },
   sync(){
-    if(!this.on) return;
+    if(!this.can) return;
     const sp=String((TG.initDataUnsafe&&TG.initDataUnsafe.start_param)||"").toUpperCase();
     if(/^[A-HJ-NP-Z2-9]{6}$/.test(sp)&&lsGet("greek-lg-sp","")!==sp&&!(LEAGUE&&LEAGUE.code===sp)){ lsSet("greek-lg-sp",sp); return this.send("league_join",{code:sp}).then(()=>confetti()).catch(()=>this.send("remind").catch(()=>{})); }
     this.send("remind").catch(()=>{});
