@@ -25,6 +25,7 @@ const DRILLS = {
  "c-gen":{t:"Какой род",g:"♂♀",d:"των πόλεων → женский",tid:"nforms",ty:["gen"]}
 };
 function drillItems(key){
+  if(key==="micro"){ const w=drillItems("warm"); return {title:"Всего 3 вопроса",items:w.items.slice(0,3)}; }
   if(key==="warm"){
     const w=[...shuffle(mistakeIds()).slice(0,2).map(getQ)];
     shuffle(QUEST_TOPICS).slice(0,2).forEach(id=>{ const t=topicById(id); if(t&&t.q.length) w.push(getQ(pick(id,1)[0])); });
@@ -157,6 +158,85 @@ function drawChat(){
   if(Q.phase==="end") document.getElementById("quiz").scrollTop=0;
 }
 
+
+/* --- Удержание: сундук, заморозки, вехи, возвращение, «закончи начатое», следующий шаг --- */
+function milesList(){ return [3,7,14,30,50,100,200,365]; }
+function chestReward(day){ const r=hashStr("chest:"+day)%100; return r<55?20:r<82?40:r<95?80:200; }
+function hookXP(S,sk){
+  const days=new Set(S.map(s=>dayKey(s.at)));
+  return [...days].reduce((x,k)=>x+chestReward(k),0) + sk.comeback.size*100 + milesList().filter(m=>m<=sk.best).reduce((x,m)=>x+m*10,0);
+}
+function hookBanners(before,after,tk,firstToday,dqNow){
+  let html="", hidden=0, party=false;
+  const B=before.streak, A=after.streak;
+  if(A.comeback.has(tk)&&!B.comeback.has(tk)){ html+=`<div class="streakup">💪 С возвращением! +100 XP бонус</div>`; party=true; }
+  milesList().filter(m=>m>B.best&&m<=A.best).forEach(m=>{ html+=`<div class="streakup gold">🏆 Веха: ${m} ${plDays(m)} подряд! +${m*10} XP</div>`; party=true; });
+  if(A.freezes>B.freezes) html+=`<div class="streakup ice">❄️ Получена заморозка серии (${A.freezes}/2) — спасёт серию, если пропустишь день</div>`;
+  if(firstToday){ hidden=chestReward(tk); html+=`<button class="chest" data-chest="${hidden}"><span class="ci">🎁</span><span><b>Сундук дня</b><i>Нажми, чтобы открыть</i></span></button>`; }
+  if(dqNow){ party=true; const t=new Date(); t.setDate(t.getDate()+1); const nx=dailyTasks(dayKey(+t)).map(id=>DQ_DEF[id].t.toLowerCase());
+    html+=`<p class="note tease">Завтра: новый сундук 🎁 и задания — ${esc(nx.slice(1).join(", "))}.</p>`; }
+  if(party) setTimeout(confetti,350);
+  return {html,hidden};
+}
+function confetti(){
+  const c=document.createElement("div"), col=["#C1602B","#B88E2B","#22394A","#3E6B4C","#E8A15F","#7FB3D5"];
+  c.className="confetti"; c.setAttribute("aria-hidden","true");
+  c.innerHTML=[...Array(46)].map((_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${col[i%col.length]};animation-delay:${(Math.random()*.35).toFixed(2)}s;animation-duration:${(1.3+Math.random()*1.1).toFixed(2)}s;width:${6+Math.round(Math.random()*6)}px"></i>`).join("");
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3000);
+}
+function openChest(b){
+  const v=+b.dataset.chest; b.disabled=true; b.classList.add("open");
+  b.innerHTML=`<span class="ci">${v>=200?"💎":"✨"}</span><span><b>+${v} XP${v>=200?" — ДЖЕКПОТ!":v>=80?" — редкий сундук!":""}</b><i>Завтра будет новый сундук</i></span>`;
+  haptic(true); confetti();
+}
+const RES_KINDS=["topic","drill","diag","mistakes","unit","exam","cyexam"];
+function saveResume(){
+  if(!Q||!RES_KINDS.includes(Q.kind)||Q.items.some(it=>it.gen||!getQ(it.id))) return;
+  lsSet("greek-resume",{kind:Q.kind,title:Q.title,ids:Q.items.map(it=>it.id),ans:Q.answers,topicId:Q.topicId,unitId:Q.unitId,drill:Q.drill,xp:Q.xp,at:Date.now()});
+}
+function getResume(){ const r=lsGet("greek-resume",null); return r&&r.ids&&Date.now()-r.at<3*864e5?r:null; }
+function resumeQuiz(){
+  const r=getResume(); if(!r) return false;
+  const items=r.ids.map(getQ); lsSet("greek-resume",null);
+  if(items.some(x=>!x)) return false;
+  Q={kind:r.kind,title:r.title,items:items.map(it=>({...it,order:shuffle(it.opts.map((o,i)=>i))})),i:Math.min(r.ans.length,items.length-1),answers:r.ans,
+     topicId:r.topicId,unitId:r.unitId,drill:r.drill,start:Date.now(),combo:0,bestCombo:0,xp:r.xp||0,spoken:-1,reveal:false};
+  openOverlay(); drawQ(); return true;
+}
+function weekPts(S,off){
+  const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)-7*off); const a=+d, b=a+7*864e5;
+  return S.filter(s=>s.at>=a&&s.at<b).reduce((x,s)=>x+s.correct*10+15,0);
+}
+function raceHTML(S){
+  const now=weekPts(S,0), prev=weekPts(S,1), max=Math.max(now,prev,1);
+  const msg=prev===0?(now?"Первая неделя в зачёте — так держать!":"Набери очки на этой неделе — это твой первый забег."):now>prev?`Ты уже обогнал себя прошлого на ${now-prev} очков 🎉`:`Ещё ${prev-now+1} очков — и ты обгонишь себя прошлого.`;
+  return `<div class="race"><div class="rr"><span>Эта неделя</span><div class="rb"><i style="width:${100*now/max}%"></i></div><b class="num">${now}</b></div>
+    <div class="rr prev"><span>Прошлая</span><div class="rb"><i style="width:${100*prev/max}%"></i></div><b class="num">${prev}</b></div><p class="note">${msg}</p></div>`;
+}
+function nextStep(){
+  const r=getResume();
+  if(r){ const left=r.ids.length-r.ans.length; return {t:left>0?`Закончить «${r.title}»`:`Итоги «${r.title}»`, d:left>0?`осталось ${left} из ${r.ids.length} — начатое бросать жалко`:"все ответы даны — забери XP", go:resumeQuiz}; }
+  const st=ST||stats(), today=dayKey(Date.now()), dq=dailyStatus(st.S,today), studied=st.S.some(s=>dayKey(s.at)===today);
+  if(!studied) return {t:"Всего 3 вопроса",d:st.streak.cur?`спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"меньше минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  const t=dq.tasks.find(x=>!x.ok);
+  if(t) return {t:t.t,d:`задание дня ${dq.tasks.filter(x=>x.ok).length}/${dq.tasks.length} · +50 XP за все`,go:()=>runTask(t.go)};
+  return {t:"Ещё 3 вопроса",d:"всё на сегодня сделано — это уже бонус",go:()=>startQuiz("drill","micro")};
+}
+function nextHTML(){ const n=nextStep(); return `<button class="nextcta" data-next><span class="pl">▶</span><span><b>${esc(n.t)}</b><i>${esc(n.d)}</i></span></button>`; }
+let mainBtnBound=false;
+function updateMainBtn(){
+  try{
+    if(ENV!=="tg"||!TG.MainButton) return;
+    if(!mainBtnBound){ TG.MainButton.onClick(()=>{ if(Q) return; closeVeil(); nextStep().go(); }); mainBtnBound=true; }
+    if(Q){ TG.MainButton.hide(); return; }
+    TG.MainButton.setParams({text:("▶ "+nextStep().t).slice(0,60),color:"#C1602B",text_color:"#FFFFFF"}); TG.MainButton.show();
+  }catch(e){}
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-chest]"); if(c&&!c.disabled) return openChest(c);
+  const n=e.target.closest("[data-next]"); if(n){ closeVeil(); return nextStep().go(); }
+});
+
 /* --- Ударный режим и задания дня --- */
 const DQ_NEW = "2026-12-15";
 const DQ_DEF = {
@@ -200,20 +280,26 @@ function showStreak(){
   let head, msg, mood;
   if(studied){ mood="ok"; head=`Серия продлена: ${cur} ${plDays(cur)}`; msg=dq.done?"Задание дня выполнено. Отличный день — возвращайся завтра, чтобы не прервать серию.":"Осталось закрыть задание дня — это ещё +50 XP."; }
   else if(cur>0){ mood="risk"; head=`Серия ${cur} ${plDays(cur)} сгорит в полночь`; msg="Одной короткой разминки (3 минуты) хватит, чтобы её сохранить."; }
-  else if(gap){ mood="lost"; head=gap>1?`Тебя не было ${gap} ${plDays(gap)}`:"Серия прервалась"; msg=`Ничего страшного — начни новую серию сегодня. Рекорд: ${best} ${plDays(best)}. Хватит 3 минут в день.`; }
+  else if(gap){ mood="lost"; head=gap>1?`Тебя не было ${gap} ${plDays(gap)}`:"Серия прервалась"; msg=`Ничего страшного — начни новую серию сегодня${gap>=3?" и получи <b>+100 XP бонус возвращения</b>":""}. Рекорд: ${best} ${plDays(best)}.`; }
   else { mood="new"; head="Начни серию"; msg="Занимайся каждый день хотя бы 3 минуты — серия и лавры растут с каждым днём."; }
   const goal=[3,7,14,30,50,100,200,365].find(g=>g>cur);
-  const week=[...Array(7)].map((_,k)=>{ const d=new Date(); d.setDate(d.getDate()-6+k); const key=dayKey(+d); return `<div class="wd ${days.has(key)?"on":""} ${key===today?"today":""}"><i>${days.has(key)?"🔥":""}</i><span>${DAYS_RU[d.getDay()]}</span></div>`; }).join("");
+  const week=[...Array(7)].map((_,k)=>{ const d=new Date(); d.setDate(d.getDate()-6+k); const key=dayKey(+d); return `<div class="wd ${days.has(key)?"on":""} ${key===today?"today":""}"><i>${days.has(key)?"🔥":st.streak.frozen.has(key)?"❄️":""}</i><span>${DAYS_RU[d.getDay()]}</span></div>`; }).join("");
   const v=document.getElementById("veil");
   v.innerHTML=`<div class="spop ${mood}" role="dialog" aria-label="Ударный режим">
     <button class="x" data-close aria-label="Закрыть">×</button>
     <div class="sflame"><span class="fl">🔥</span><b class="num">${cur}</b><i>${plDays(cur)} подряд</i></div>
     <h3>${head}</h3><p>${msg}</p>
+    ${st.streak.frozen.has(yKey())&&!studied?`<p class="note sfz">❄️ Вчера серию спасла заморозка. Сегодня — твоя очередь.</p>`:""}
+    ${nextHTML()}
+    ${!studied?`<p class="note sfz">🎁 Сундук дня ещё закрыт — открывается после первой тренировки</p>`:""}
     <div class="week">${week}</div>
     ${goal?`<div class="sgoal"><span>До цели <b>${goal} ${plDays(goal)}</b></span><span class="num">${goal-cur} ${plDays(goal-cur)}</span></div><div class="pbar"><i style="width:${100*cur/goal}%"></i></div>`:""}
+    <div class="sfrz"><span>❄️ Заморозки: <b>${st.streak.freezes}/2</b></span><span class="note">+1 за каждые 5 дней занятий · спасают серию при пропуске</span></div>
+    <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">Гонка с собой</h3><div class="orn"></div></div>
+    ${raceHTML(S)}
     <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">Задание дня · +50 XP</h3><div class="orn"></div></div>
     <div class="objs">${tasksHTML(dq,true)}</div>
-    <div class="sbtns"><button class="btn em" data-p="warm">${studied?"Ещё разминка":"Разминка · 3 минуты"}</button><button class="btn pa" data-close>Позже</button></div>
+    <div class="sbtns"><button class="btn pa" data-p="warm">Разминка · 10 вопросов</button><button class="btn pa" data-close>Позже</button></div>
     ${remindHTML()}
     <p class="note" style="text-align:center;margin:6px 0 0">Рекорд серии: ${best} ${plDays(best)} · нажми на задание, чтобы начать</p>
   </div>`;
@@ -226,7 +312,7 @@ const Remind = {
   state(){
     const st=stats(), S=st.S, today=dayKey(Date.now()), dq=dailyStatus(S,today);
     return { tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Nicosia"), hour:this.hour,
-      last:S.length?dayKey(S[S.length-1].at):"", streak:st.streak.cur, best:st.streak.best,
+      last:S.length?dayKey(S[S.length-1].at):"", streak:st.streak.cur, best:st.streak.best, freezes:st.streak.freezes,
       doneDay:dq.done?today:"", left:dq.tasks.filter(t=>!t.ok).map(t=>"• "+t.t+" ("+t.cur+"/"+t.max+")").join("\n") };
   },
   async send(kind){
@@ -247,6 +333,7 @@ async function remindTest(){
   try{ await Remind.send("remind_test"); if(m) m.textContent="Готово — бот прислал сообщение в чат."; }
   catch(e){ if(m) m.textContent="Не получилось: "+e.message; }
 }
+function yKey(){ const d=new Date(); d.setDate(d.getDate()-1); return dayKey(+d); }
 function maybeStreakPopup(){
   if(Q||!document.getElementById("veil").hidden) return;
   const today=dayKey(Date.now()), st=stats(), done=dailyStatus(st.S,today).done;

@@ -146,9 +146,9 @@ function reminderText(s, day, late) {
     if (late || s.doneDay === day) return null;
     return `🔥 Серия: ${s.streak} ${plDays(s.streak)} подряд — сегодня ты уже занимался, отлично!\nОсталось закрыть задание дня (+50 XP):\n${s.left || "• пара коротких тренировок"}`;
   }
-  if (gap === 1 && s.streak > 0) {
+  if (gap >= 1 && s.streak > 0 && gap - 1 <= (s.freezes || 0)) {
     if (late) return `⏳ Остался час! Серия ${s.streak} ${plDays(s.streak)} сгорит в полночь.\nОдной разминки на 3 минуты хватит, чтобы её спасти.`;
-    return `🔥 Серия ${s.streak} ${plDays(s.streak)} подряд ждёт продолжения.\nСегодня ещё не было тренировки — разминка займёт 3 минуты.` + phrase(day);
+    return `🔥 Серия ${s.streak} ${plDays(s.streak)} подряд ждёт продолжения.${gap > 1 ? "\n❄️ Вчера её спасла заморозка — сегодня твоя очередь." : ""}\nВсего 3 вопроса — меньше минуты. И сундук дня 🎁 ждёт.` + phrase(day);
   }
   if (late) return null;
   if (gap && gap > 1) return `👋 Тебя не было ${gap} ${plDays(gap)}. Ничего страшного — начни новую серию сегодня.\nРекорд серии: ${s.best} ${plDays(s.best)}. Хватит 3 минут.` + phrase(day);
@@ -178,6 +178,7 @@ async function handleRemind(kind, state, user, env) {
     last: DAY_RE.test(s.last || "") ? s.last : "",
     doneDay: DAY_RE.test(s.doneDay || "") ? s.doneDay : "",
     streak: int(s.streak, 0, 100000, 0),
+    freezes: int(s.freezes, 0, 2, 0),
     best: int(s.best, 0, 100000, 0),
     left: typeof s.left === "string" ? s.left.slice(0, 300) : "",
     sentMain: prev.sentMain || "",

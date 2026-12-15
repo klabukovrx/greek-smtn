@@ -201,3 +201,30 @@ details.more[open] summary::after{content:" ▴"}
 .rmd{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);font-size:14.5px}
 .rmd select{font:600 15px var(--sans);color:var(--ink);background:#FBF7EF;border:1px solid var(--line);padding:5px 8px;border-radius:0}
 .rmdmsg{text-align:center;margin:4px 0 0;min-height:1em}
+/* ===== Удержание ===== */
+.nextcta{appearance:none;border:0;cursor:pointer;width:100%;text-align:left;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;padding:14px 18px;color:var(--ivory);background:linear-gradient(110deg,#8E3F1A,var(--ember) 60%,#D9874F);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 8px 24px rgba(193,96,43,.3);animation:ctaGlow 2.6s ease-in-out infinite}
+.nextcta .pl{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);font-size:20px}
+.nextcta b{display:block;font:600 21px/1.2 var(--serif)} .nextcta i{display:block;font-style:normal;font-size:13px;opacity:.9}
+.nextcta:active{transform:scale(.985)}
+@keyframes ctaGlow{50%{filter:brightness(1.1)}}
+.spop .nextcta{margin:6px 0 2px}
+.sfz{text-align:center;margin:6px 0 0!important}
+.sfrz{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:12px;font-size:14.5px;text-align:center}
+.race{display:flex;flex-direction:column;gap:6px}
+.rr{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13.5px}
+.rr b{font:600 16px var(--serif);text-align:right}
+.rb{height:10px;background:rgba(42,33,25,.1);position:relative}
+.rb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8E3F1A,var(--ember))}
+.rr.prev .rb i{background:var(--line)} .rr.prev{color:var(--muted)}
+.race .note{margin:2px 0 0;text-align:center}
+.chest{appearance:none;border:0;cursor:pointer;align-self:center;display:flex;align-items:center;gap:14px;padding:12px 22px;color:var(--ink);background:linear-gradient(135deg,#F3E2B8,#E2C47E);box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(184,142,43,.35);animation:chestShake 1.8s ease-in-out infinite;text-align:left}
+.chest .ci{font-size:40px;line-height:1}
+.chest b{display:block;font:600 19px var(--serif)} .chest i{display:block;font-style:normal;font-size:13px;color:var(--ink-2)}
+.chest.open{animation:pop .4s ease;cursor:default}
+@keyframes chestShake{0%,70%,100%{transform:none}75%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}85%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
+.streakup.ice{background:linear-gradient(90deg,#2E5A78,#5E8FB0)}
+.tease{text-align:center;margin:0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-14px;height:12px;animation-name:cf;animation-timing-function:cubic-bezier(.3,.6,.6,1);animation-fill-mode:forwards}
+@keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
+@media (max-width:600px){ .nextcta{padding:12px 14px;gap:12px;grid-template-columns:40px minmax(0,1fr)} .nextcta .pl{width:40px;height:40px} .nextcta b{font-size:18px} }

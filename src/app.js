@@ -83,13 +83,16 @@ function sessions(A=attempts){
   return [...m.values()].sort((a,b)=>a.at-b.at);
 }
 function streaks(S){
-  const days=[...new Set(S.map(s=>dayKey(s.at)))].sort();
-  let best=0,run=0,prev=null;
-  days.forEach(d=>{ const dt=new Date(d+"T12:00:00"); if(prev && (dt-prev)/864e5<1.5) run++; else run=1; best=Math.max(best,run); prev=dt; });
-  const set=new Set(days); let cur=0; const d=new Date();
-  if(!set.has(dayKey(+d))) d.setDate(d.getDate()-1);
-  while(set.has(dayKey(+d))){ cur++; d.setDate(d.getDate()-1); }
-  return {cur,best,days:days.length};
+  const act=new Set(S.map(s=>dayKey(s.at))), days=[...act].sort();
+  const r={cur:0,best:0,days:days.length,freezes:0,frozen:new Set(),comeback:new Set()};
+  if(!days.length) return r;
+  const today=dayKey(Date.now()); let run=0, stock=0, n=0, gap=0;
+  for(const d=new Date(days[0]+"T12:00:00"); dayKey(+d)<=today; d.setDate(d.getDate()+1)){
+    const k=dayKey(+d);
+    if(act.has(k)){ if(run===0&&gap>=3&&n>0) r.comeback.add(k); gap=0; run++; n++; if(n%5===0) stock=Math.min(2,stock+1); if(run>r.best) r.best=run; }
+    else if(k!==today){ gap++; if(run>0&&stock>0){ stock--; r.frozen.add(k); } else run=0; }
+  }
+  r.cur=run; r.freezes=stock; return r;
 }
 function skillState(b,n,A=attempts){
   if(n.topic && proven(n.topic,A)) return "master";
@@ -106,6 +109,7 @@ function stats(A=attempts){
   let skills=0, skillsAll=0, ready=0;
   BRANCHES.forEach(b=>b.nodes.forEach(n=>{ skillsAll++; const st=skillState(b,n,A); if(st==="master") skills++; if(st==="ready"||st==="next") ready++; }));
   xp += skills*30;
+  const sk=streaks(S); xp += hookXP(S,sk);
   let L=1, rest=xp, need=200;
   while(rest>=need){ rest-=need; L++; need=200+100*(L-1); }
   const RANKS=[[1,"Ξένος","Чужестранец"],[4,"Μαθητής","Ученик"],[7,"Ταξιδιώτης","Путник"],[10,"Πολίτης","Гражданин"],[13,"Ρήτορας","Оратор"],[16,"Φιλόσοφος","Философ"]];
@@ -159,6 +163,8 @@ function achievements(A=attempts){
    ["cyex","Πολιτισμός","Пробный экзамен по культуре ≥ 70%","gold",p("cyexam"),1],
    ["owl","Η κουκουβάγια της Αθηνάς","Испытание после 23:00","bronze",hour(h=>h>=23||h<4)?1:0,1],
    ["fast","Ερμής","10 вопросов быстрее минуты","silver",fast?1:0,1],
+   ["back","Επιστροφή","Вернись после перерыва","bronze",st.streak.comeback.size,1],
+   ["frz","Χειμώνας","Серию спасла заморозка","silver",st.streak.frozen.size,1],
    ["chat3","Κουβέντα","Пройди 3 переписки","bronze",cnt("chat"),3],
    ["chatall","Ντόπιος","Все переписки без единой ошибки","gold",CHATS.filter((c,i)=>A.some(a=>a.topic==="chat"&&a.sc===i&&a.correct===a.total)).length,CHATS.length],
    ["blz","Αστραπή","Молния: 20 верных за минуту","silver",Math.max(0,...S.filter(s=>s.mode==="blitz").map(s=>s.correct)),20],
@@ -276,6 +282,7 @@ function renderCamp(){
   const mi=mistakeIds().length;
   const exA=examBest("exam"), exC=examBest("cyexam");
   document.getElementById("s-camp").innerHTML = `
+  ${nextHTML()}
   <div class="grid2">
     <div class="frame"><div class="in">
       <div class="player">
@@ -492,7 +499,7 @@ function renderCodex(){
     </div>`;
 }
 try{ window.matchMedia("(max-width:700px)").addEventListener("change",()=>{ if(ST) renderSkills(); }); }catch(e){}
-function renderAll(){ renderHud(); renderCamp(); renderSkills(); renderTrials(); renderAch(); renderCodex(); }
+function renderAll(){ renderHud(); renderCamp(); renderSkills(); renderTrials(); renderAch(); renderCodex(); updateMainBtn(); }
 
 /* ===================== SKILL MODAL ===================== */
 function openSkill(id){
@@ -546,7 +553,7 @@ function mistakeIds(){
 }
 function pick(tid,n){ const t=topicById(tid); return shuffle(t.q.map((_,i)=>qid(tid,i))).slice(0,n); }
 let Q=null;
-function openOverlay(){ closeVeil(); document.getElementById("quiz").hidden=false; document.body.style.overflow="hidden"; document.getElementById("quiz").scrollTop=0; tgBack(); }
+function openOverlay(){ closeVeil(); try{ if(ENV==="tg"&&TG.MainButton) TG.MainButton.hide(); }catch(e){} document.getElementById("quiz").hidden=false; document.body.style.overflow="hidden"; document.getElementById("quiz").scrollTop=0; tgBack(); }
 function startQuiz(kind,arg){
   let items=[],title="";
   if(kind==="topic"){const t=topicById(arg);title=t.t;items=pick(t.id,10).map(getQ);}
@@ -577,6 +584,7 @@ function skipListen(){
 function answer(oi){
   if(!Q||Q.answers[Q.i]!==undefined) return;
   Q.answers[Q.i]=oi;
+  saveResume();
   if(oi===0){Q.combo++;Q.bestCombo=Math.max(Q.bestCombo,Q.combo);Q.xp+=10;} else Q.combo=0;
   haptic(oi===0);
   drawQ();
@@ -615,7 +623,9 @@ async function commit(recs){
   for(const r of recs) await Store.add(r);
   setTimeout(()=>Remind.sync(),0);
   const tk=dayKey(Date.now()), firstToday=!before.S.some(s=>dayKey(s.at)===tk), dqNow=!dailyStatus(before.S,tk).done&&dailyStatus(after.S,tk).done;
-  return {gained:after.xp-before.xp, html:`
+  const hk=hookBanners(before,after,tk,firstToday,dqNow);
+  return {gained:after.xp-before.xp-hk.hidden, html:`
+    ${hk.html}
     ${firstToday?`<div class="streakup">🔥 Серия: ${after.streak.cur} ${plDays(after.streak.cur)} подряд${after.streak.cur>1?" — так держать!":" — начало положено!"}</div>`:""}
     ${dqNow?`<div class="streakup gold">★ Задание дня выполнено · +50 XP</div>`:""}
     ${after.L>before.L?`<div class="lvlup">Новый уровень ${after.L}${after.rank[1]!==before.rank[1]?" · "+after.rank[1]:""}</div>`:""}
@@ -627,15 +637,17 @@ async function finishQuiz(){
   const now=Date.now(), dur=now-Q.start;
   const recs=Object.entries(per).map(([topic,p],k)=>({topic,...p,at:now+k,s:now,dur,mode:Q.kind,...(Q.drill?{drill:Q.drill}:{})}));
   const bestBefore=Q.kind==="blitz"?blitzBest():0;
+  lsSet("greek-resume",null);
   const res=await commit(recs);
   const correct=Q.answers.filter(a=>a===0).length, N=Q.items.length, pct=Math.round(100*correct/N);
   const isExam=Q.kind==="exam"||Q.kind==="cyexam", pass=isExam?70:80;
   const wrong=Q.items.map((it,i)=>({it,a:Q.answers[i]})).filter(x=>x.a!==0);
-  const verdict=Q.kind==="blitz"?(correct>bestBefore?`Новый рекорд: ${correct} верных за минуту!`:`${correct} верных за минуту. Рекорд — ${bestBefore}.`):isExam?(pct>=70?"Экзамен сдан бы. Так держать — и закрепляй слабые темы.":"Пока ниже порога 70%. Разбери ошибки и потренируй слабые разделы."):pct>=80?"Испытание пройдено. Навык подтверждён.":pct>=55?"Неплохо. Повтори ошибки через пару дней.":"Испытание не пройдено. Открой конспект урока и попробуй снова.";
+  const micro=Q.drill==="micro";
+  const verdict=micro?(correct===N?"Идеально! День засчитан, серия сохранена.":"День засчитан, серия сохранена. Ошибки вернутся в следующих вопросах — так и запоминается."):Q.kind==="blitz"?(correct>bestBefore?`Новый рекорд: ${correct} верных за минуту!`:`${correct} верных за минуту. Рекорд — ${bestBefore}.`):isExam?(pct>=70?"Экзамен сдан бы. Так держать — и закрепляй слабые темы.":"Пока ниже порога 70%. Разбери ошибки и потренируй слабые разделы."):pct>=80?"Испытание пройдено. Навык подтверждён.":pct>=55?"Неплохо. Повтори ошибки через пару дней.":"Испытание не пройдено. Открой конспект урока и попробуй снова.";
   document.getElementById("quizIn").innerHTML=`
     <div class="res-hero">
       <div class="eyebrow">${esc(Q.title)}</div>
-      <div class="caps" style="color:${pct>=pass?"var(--teal)":pct>=55?"var(--gold)":"var(--bad)"}">${pct>=pass?"Νίκη":pct>=55?"Σχεδόν":"Ξανά"}</div>
+      <div class="caps" style="color:${micro||pct>=pass?"var(--teal)":pct>=55?"var(--gold)":"var(--bad)"}">${micro?"Μπράβο!":pct>=pass?"Νίκη":pct>=55?"Σχεδόν":"Ξανά"}</div>
       <div class="pct num">${pct}%</div>
       <div class="sub">${verdict}</div>
     </div>
@@ -648,7 +660,7 @@ async function finishQuiz(){
     </div>
     ${res.html}
     ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
-    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> Ещё раз</button></div></div>`;
+    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё 3 вопроса":"Ещё раз"}</button></div></div>`;
   Q.done=true;
   document.getElementById("quiz").scrollTop=0;
   if(Store.mode!=="db") renderAll();
