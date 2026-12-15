@@ -2209,9 +2209,19 @@ function startQuiz(kind,arg){
   else if(kind==="blitz"){title="⚡ Молния · 60 секунд";items=blitzItems();}
   else if(kind==="unit"){const u=KLIK[arg];title="ΚΛΙΚ "+u.b+" · "+(u.u?"глава "+u.u:"вводная")+" · "+u.gr;const ts=u.topics.filter(id=>(topicById(id)||{q:[]}).q.length);const per=Math.max(2,Math.ceil(12/ts.length));ts.forEach(id=>pick(id,per).forEach(x=>items.push(getQ(x))));items=shuffle(items).slice(0,12);}
   items=items.filter(Boolean).map(it=>({...it,order:shuffle(it.opts.map((o,i)=>i))}));
+  if(quietOn()){ const f=items.filter(it=>!it.q.startsWith("say:")); if(f.length) items=f; }
   if(!items.length) return;
   Q={kind,title,items,i:0,answers:[],topicId:kind==="topic"?arg:(kind==="gen"?arg.tid:null),unitId:kind==="unit"?arg:null,drill:kind==="drill"?arg:null,start:Date.now(),combo:0,bestCombo:0,xp:0,spoken:-1,reveal:false};
   openOverlay(); if(kind==="blitz") blitzStart(); drawQ();
+}
+const quietOn=()=>+lsGet("greek-quiet",0)>Date.now();
+function skipListen(){
+  try{ if(TTS) speechSynthesis.cancel(); }catch(e){}
+  lsSet("greek-quiet",Date.now()+3600e3);
+  Q.items=Q.items.slice(0,Q.i).concat(Q.items.slice(Q.i).filter(it=>!it.q.startsWith("say:")));
+  Q.reveal=false;
+  if(Q.i<Q.items.length){ drawQ(); document.getElementById("quiz").scrollTop=0; }
+  else if(Q.i>0) finishQuiz(); else closeQuiz();
 }
 function answer(oi){
   if(!Q||Q.answers[Q.i]!==undefined) return;
@@ -2230,8 +2240,10 @@ function drawQ(){
     <div class="qtop"><div><div class="eyebrow">Испытание</div><div class="t">${esc(Q.title)}</div></div>
       <div class="meta">${Q.kind==="blitz"?`<span class="btimer num" id="btimer">${Math.max(0,Math.ceil((Q.end-Date.now())/1000))} с</span>`:""}<span class="num">${Q.i+1}${Q.kind==="blitz"?"":" / "+N}</span>${Q.combo>=2?`<span class="combo num">Серия ×${Q.combo}</span>`:""}<span class="xpgain num">+${Q.xp} XP</span></div></div>
     <div class="qprog"><i style="width:${p}%"></i><s style="left:${p}%"></s></div>
+    ${quietOn()&&Q.kind!=="blitz"?`<p class="note" style="margin:0">🔇 Задания на слух скрыты на час. <button class="linkbtn" data-q="unmute">Вернуть звук</button></p>`:""}
     ${Q.kind!=="topic"?`<div class="topicname">${esc((topicById(it.tid)||{}).t||"")}</div>`:""}
     ${isListen?`<div class="listen"><div class="lbtns"><button class="btn em big" data-q="play">${ICON.play} Прослушать</button><button class="btn pa" data-q="slow">Медленнее</button></div>
+      ${ans===undefined?`<button class="linkbtn" data-q="skip">🔇 Не могу слушать — пропустить</button>`:""}
       ${ans!==undefined||Q.reveal?`<div class="qq">${esc(text)}</div>`:`<div class="qq muted">Что вы услышали?</div>`}
       ${!TTS||!elVoice?`<p class="note">${TTS?"Греческий голос не найден в системе — фразу прочитает голос по умолчанию. Добавьте греческий язык в настройках озвучки телефона.":"Браузер не умеет озвучивать текст."} <button class="linkbtn" data-q="reveal">Показать текст</button></p>`:""}</div>`
     :isPic?`<div class="qpic">${text}</div><div class="qprompt">Что это?</div>`
@@ -2302,6 +2314,8 @@ document.getElementById("quiz").addEventListener("click",e=>{
   else if(a==="play"){ say(Q.items[Q.i].q.slice(4)); }
   else if(a==="slow"){ say(Q.items[Q.i].q.slice(4),.65); }
   else if(a==="reveal"){ Q.reveal=true; drawQ(); }
+  else if(a==="skip"){ skipListen(); }
+  else if(a==="unmute"){ lsSet("greek-quiet",0); drawQ(); }
   else if(a==="w-new"){ Q.task=nextTask(Q.task); drawWrite(); }
   else if(a==="w-send"){ gradeWrite(); }
   else if(a==="sc"){ beginDialog(+b.dataset.i); }
