@@ -598,6 +598,8 @@ details.more[open] summary::after{content:" ▴"}
   .xcds{gap:8px} .xcd{padding:10px 10px;gap:6px} .xh{grid-template-columns:minmax(0,1fr) auto;gap:6px} .xh .xi{display:none}
   .xh b{font-size:16px} .xd{font-size:28px} .xr{grid-template-columns:minmax(0,1fr) 36px;gap:6px} .xr b{font-size:15px} .xs{font-size:11.5px;line-height:1.3}
 }
+.xreg{font-size:12.5px;padding:5px 8px;background:rgba(184,142,43,.14);border-left:3px solid var(--gold);line-height:1.35}
+.xreg.on{background:rgba(193,96,43,.16);border-left-color:var(--ember);font-weight:600;animation:ctaGlow 2s infinite}
 </style>
 
 <div class="app">
@@ -3166,10 +3168,10 @@ document.addEventListener("click",e=>{
 const PILOT_START = "2026-12-15";
 const SR_DAYS = [0,1,3,7,14,30];
 const EXAMS = [
- {id:"cy", t:"Кипр", full:"Экзамен по Кипру", ico:"🏛️", def:"2027-03-15", mock:"cyexam"},
- {id:"gr", t:"Греческий", full:"Экзамен по греческому A2", ico:"🇬🇷", def:"2027-06-15", mock:"exam"}
+ {id:"cy", t:"Кипр", full:"Экзамен «Знание Кипра»", ico:"🏛️", def:"2027-03-06", mock:"cyexam", reg:["2027-01-11","2027-01-18"], fee:"20 €"},
+ {id:"gr", t:"Греческий A2", full:"Экзамен по греческому A2", ico:"🇬🇷", def:"2027-05-11", mock:"exam", reg:["2027-02-01","2027-03-14"], fee:"90 €"}
 ];
-function examDate(e){ const v=lsGet("greek-exam-"+e.id,e.def); return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:e.def; }
+function examDate(e){ const v=lsGet("greek-xdate-"+e.id,e.def); return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:e.def; }
 function daysTo(id){ const e=EXAMS.find(x=>x.id===id); return Math.round((new Date(examDate(e)+"T09:00:00")-new Date(dayKey(Date.now())+"T09:00:00"))/864e5); }
 function srState(A=attempts){
   const m=new Map();
@@ -3224,6 +3226,14 @@ function pillsDone(){ const today=dayKey(Date.now()); return attempts.filter(a=>
 function plQ(n){ const a=n%10,b=n%100; return a===1&&b!==11?"вопрос":a>=2&&a<=4&&(b<12||b>14)?"вопроса":"вопросов"; }
 
 /* --- Панель автопилота (верх «Кампании») --- */
+function regHTML(e){
+  if(!e.reg||examDate(e)!==e.def) return "";
+  const today=dayKey(Date.now()), [a,b]=e.reg, f=d=>new Date(d+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+  if(today>b) return "";
+  const dd=Math.round((new Date(a+"T12:00:00")-new Date(today+"T12:00:00"))/864e5), left=Math.round((new Date(b+"T12:00:00")-new Date(today+"T12:00:00"))/864e5);
+  return today>=a?`<div class="xreg on">📝 Запись открыта! До ${f(b)} (${left===0?"последний день":"осталось "+left+" "+plDays(left)}) · ${e.fee}</div>`
+    :`<div class="xreg">📝 Запись: ${f(a)} – ${f(b)} · через ${dd} ${plDays(dd)} · ${e.fee}</div>`;
+}
 function pilotHTML(){
   const sr=srState();
   const cards=EXAMS.map(e=>{
@@ -3231,6 +3241,7 @@ function pilotHTML(){
     return `<div class="xcd ${past?"past":""}">
       <div class="xh"><span class="xi">${e.ico}</span><span><b>${e.t}</b><button class="linkbtn xdate" data-xdate="${e.id}">${new Date(examDate(e)+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})} ✎</button></span><span class="xd num">${past?"✓":d}<i>${past?"сдан?":plDays(d)}</i></span></div>
       <div class="xr"><div class="xbar"><i style="width:${r}%;background:${r>=70?"var(--teal)":r>=p.expect?"var(--gold)":"var(--ember)"}"></i><s style="left:${p.expect}%" title="Где нужно быть сегодня"></s></div><b class="num">${r}%</b></div>
+      ${regHTML(e)}
       <div class="xs note">${past?"Дата прошла — поменяй, если экзамен перенесли":r>=70?"Готов! Поддерживай пилюлями":p.behind?`⚠️ Отстаёшь: сегодня надо быть на ${p.expect}%`:`📈 В графике (план на сегодня — ${p.expect}%)`}</div>
     </div>`;}).join("");
   const need=pillsToday(), done=pillsDone();
@@ -3304,7 +3315,7 @@ document.addEventListener("click",e=>{
     const ex=EXAMS.find(z=>z.id===x.dataset.xdate), cur=examDate(ex);
     const inp=document.createElement("input"); inp.type="date"; inp.value=cur; inp.className="xdin";
     x.replaceWith(inp); try{ inp.showPicker&&inp.showPicker(); }catch(err){} inp.focus();
-    inp.addEventListener("change",()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(inp.value)){ lsSet("greek-exam-"+ex.id,inp.value); renderAll(); } });
+    inp.addEventListener("change",()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(inp.value)){ lsSet("greek-xdate-"+ex.id,inp.value); renderAll(); } });
     inp.addEventListener("blur",()=>setTimeout(()=>{ if(document.body.contains(inp)) renderAll(); },300));
   }
 });
