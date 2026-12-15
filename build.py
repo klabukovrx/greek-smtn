@@ -15,6 +15,8 @@ js = rd("src/app.js").replace("/*@@DATA@@*/", rd("src/topics.js")).replace("/*@@
 t = re.sub(r"<script>[\s\S]*</script>", lambda m: "<script>\n" + js + "\n</script>", t)
 os.makedirs(os.path.join(R, "dist"), exist_ok=True)
 open(os.path.join(R, "dist/artifact.html"), "w", encoding="utf-8").write(t)
+import hashlib
+BUILD = hashlib.sha1(t.encode("utf-8")).hexdigest()[:10]
 head = """<!doctype html>
 <html lang="ru">
 <head>
@@ -23,10 +25,11 @@ head = """<!doctype html>
 <meta name="theme-color" content="#E6DCCB">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>window.APP_BUILD="@@BUILD@@";(function(){if(location.protocol!=="https:")return;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/APP_BUILD="(\\w+)"/);if(!m||m[1]===window.APP_BUILD)return;var u=new URL(location.href);if(u.searchParams.get("b")===m[1])return;u.searchParams.set("b",m[1]);location.replace(u.toString())}).catch(function(){busy=0})}setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 """
-web = head + t.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
+web = head.replace("@@BUILD@@", BUILD) + t.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
 web = web.replace('<div class="app">', '</head>\n<body>\n<div class="app">', 1) + "\n</body>\n</html>\n"
 open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(web)
 open(os.path.join(R, "dist/app.check.js"), "w", encoding="utf-8").write(js)
