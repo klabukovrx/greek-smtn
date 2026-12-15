@@ -613,6 +613,7 @@ async function commit(recs){
   const merged=[...attempts.filter(a=>!recs.some(r=>r.s===a.s&&r.topic===a.topic)),...recs];
   const after=stats(merged), achAfter=achievements(merged).filter(a=>a.got&&!achBefore.has(a.id));
   for(const r of recs) await Store.add(r);
+  setTimeout(()=>Remind.sync(),0);
   const tk=dayKey(Date.now()), firstToday=!before.S.some(s=>dayKey(s.at)===tk), dqNow=!dailyStatus(before.S,tk).done&&dailyStatus(after.S,tk).done;
   return {gained:after.xp-before.xp, html:`
     ${firstToday?`<div class="streakup">🔥 Серия: ${after.streak.cur} ${plDays(after.streak.cur)} подряд${after.streak.cur>1?" — так держать!":" — начало положено!"}</div>`:""}
@@ -963,5 +964,6 @@ async function initRuntime(){
   await Store.init(list=>{ attempts=list; if(!Q) renderAll(); else if(Q.done) renderHud(); });
   if(!Q) renderAll();
   setTimeout(maybeStreakPopup, ENV==="artifact"?1500:350);
+  setTimeout(()=>Remind.sync(),2000);
 }
 renderAll(); showTab(cur); initRuntime();

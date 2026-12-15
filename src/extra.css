@@ -198,3 +198,6 @@ details.more[open] summary::after{content:" ▴"}
   .msgr{max-height:46vh;padding:10px}
   .spop{padding:22px 16px 14px} .wd i{width:30px;height:30px;font-size:15px}
 }
+.rmd{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);font-size:14.5px}
+.rmd select{font:600 15px var(--sans);color:var(--ink);background:#FBF7EF;border:1px solid var(--line);padding:5px 8px;border-radius:0}
+.rmdmsg{text-align:center;margin:4px 0 0;min-height:1em}

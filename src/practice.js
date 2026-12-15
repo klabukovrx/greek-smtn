@@ -214,9 +214,38 @@ function showStreak(){
     <div class="panel-title" style="margin-top:14px"><h3 style="font-size:20px">Задание дня · +50 XP</h3><div class="orn"></div></div>
     <div class="objs">${tasksHTML(dq,true)}</div>
     <div class="sbtns"><button class="btn em" data-p="warm">${studied?"Ещё разминка":"Разминка · 3 минуты"}</button><button class="btn pa" data-close>Позже</button></div>
+    ${remindHTML()}
     <p class="note" style="text-align:center;margin:6px 0 0">Рекорд серии: ${best} ${plDays(best)} · нажми на задание, чтобы начать</p>
   </div>`;
   v.hidden=false; tgBack();
+}
+/* --- Напоминания в Telegram (через воркер) --- */
+const Remind = {
+  get on(){ return ENV==="tg" && !!CONFIG.aiUrl; },
+  get hour(){ return lsGet("greek-remind-hour",20); },
+  state(){
+    const st=stats(), S=st.S, today=dayKey(Date.now()), dq=dailyStatus(S,today);
+    return { tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Nicosia"), hour:this.hour,
+      last:S.length?dayKey(S[S.length-1].at):"", streak:st.streak.cur, best:st.streak.best,
+      doneDay:dq.done?today:"", left:dq.tasks.filter(t=>!t.ok).map(t=>"• "+t.t+" ("+t.cur+"/"+t.max+")").join("\n") };
+  },
+  async send(kind){
+    const r=await fetch(CONFIG.aiUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind,initData:TG.initData,state:this.state()})});
+    const d=await r.json().catch(()=>null); if(!r.ok) throw new Error((d&&d.error)||("HTTP "+r.status)); return d;
+  },
+  sync(){ if(this.on) this.send("remind").catch(()=>{}); }
+};
+function remindHTML(){
+  if(!Remind.on) return "";
+  const h=Remind.hour;
+  return `<div class="rmd"><span>🔔 Напоминание в Telegram</span>
+    <select id="rmdHour" aria-label="Время напоминания"><option value="-1" ${h<0?"selected":""}>выкл</option>${[...Array(16)].map((_,k)=>k+7).map(x=>`<option value="${x}" ${x===h?"selected":""}>${x}:00</option>`).join("")}</select>
+    <button class="linkbtn" data-rmd="test">Проверить</button></div><p class="note rmdmsg" id="rmdMsg"></p>`;
+}
+async function remindTest(){
+  const m=document.getElementById("rmdMsg"); if(m) m.textContent="Отправляю…";
+  try{ await Remind.send("remind_test"); if(m) m.textContent="Готово — бот прислал сообщение в чат."; }
+  catch(e){ if(m) m.textContent="Не получилось: "+e.message; }
 }
 function maybeStreakPopup(){
   if(Q||!document.getElementById("veil").hidden) return;
@@ -247,7 +276,12 @@ document.getElementById("quiz").addEventListener("click",e=>{
   if(a==="c-ai") return chatAI();
   if(a==="hub") return openHub(b.dataset.h);
 });
+document.getElementById("veil").addEventListener("change",e=>{
+  if(e.target.id!=="rmdHour") return;
+  lsSet("greek-remind-hour",+e.target.value); remindTest();
+});
 document.getElementById("veil").addEventListener("click",e=>{
+  if(e.target.closest("[data-rmd]")) return remindTest();
   const b=e.target.closest("[data-p],[data-task]"); if(!b) return;
   closeVeil();
   if(b.dataset.task) return runTask(b.dataset.task);

@@ -15,3 +15,12 @@ ALLOWED_ORIGIN = "https://klabukovrx.github.io"
 # Секреты задаются командами (не храните их в файле):
 #   npx wrangler secret put ANTHROPIC_API_KEY
 #   npx wrangler secret put BOT_TOKEN
+
+# Напоминания в Telegram: раз в час воркер проверяет, не пора ли написать ученику.
+[triggers]
+crons = ["0 * * * *"]
+
+# Хранилище для напоминаний. Создайте: npx wrangler kv namespace create REMIND — и впишите выданный id.
+# [[kv_namespaces]]
+# binding = "REMIND"
+# id = "<id из команды выше>"

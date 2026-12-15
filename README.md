@@ -55,3 +55,14 @@ npx wrangler deploy
 
 Новые уроки добавляются в `src/topics.js` (массивы `LESSONS` и `TOPICS`) и `src/ach.js`, затем `python3 build.py`.
 Существующие `id` тем и порядок вопросов не меняйте — на них ссылается история ответов; новые вопросы добавляйте в конец.
+
+## Напоминания в Telegram
+
+Бот пишет в выбранный час, если сегодня ещё не было тренировки, и в 23:00, если серия под угрозой.
+Время выбирается в окне «Ударный режим» (кнопка «Проверить» присылает тестовое сообщение).
+
+Настройка в Cloudflare (один раз):
+1. **Storage & Databases → KV → Create** — namespace `greek-remind`.
+2. Воркер → **Settings → Bindings → Add → KV namespace**: имя переменной `REMIND`, namespace `greek-remind`.
+3. Воркер → **Settings → Triggers → Cron Triggers → Add**: `0 * * * *` (раз в час).
+4. Воркер → **Edit code** → вставить `worker/worker.js` → **Deploy**.
