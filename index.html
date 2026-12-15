@@ -564,6 +564,49 @@ details.more[open] summary::after{content:" ▴"}
 .lgnote{margin:0} .lgmsg{margin:0;min-height:0}
 .lgbtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .lgjoin{display:flex;gap:8px} .lgjoin input{width:130px;font:600 18px var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:8px 10px;border:1px solid var(--line);background:#FBF7EF;color:var(--ink);border-radius:0}
+/* ===== Автопилот к экзаменам ===== */
+.pilot{display:flex;flex-direction:column;gap:12px}
+.xcds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xcd{display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px var(--hair)}
+.xcd.past{opacity:.6}
+.xh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.xh .xi{font-size:28px;line-height:1} .xh b{display:block;font:600 19px/1.1 var(--serif)} .xdate{font-size:12.5px}
+.xd{font:600 34px/1 var(--serif);color:var(--ember);text-align:right} .xd i{display:block;font:500 11px var(--sans);color:var(--muted);font-style:normal;letter-spacing:.04em}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center} .xr b{font:600 18px var(--serif);text-align:right}
+.xbar{height:10px;background:rgba(42,33,25,.1);position:relative}
+.xbar i{position:absolute;inset:0 auto 0 0;transition:width .4s}
+.xbar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.xs{margin:0} .pnorm{margin:0;text-align:center}
+.xdin{font:14px var(--sans);padding:3px 6px;border:1px solid var(--line);background:#FBF7EF;color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:18px}
+.cymap{display:flex;flex-direction:column;gap:8px}
+.cymap svg{width:100%;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}
+.cymap .reg{cursor:pointer} .cymap .reg:hover circle:nth-child(2){fill:#FFF6E8}
+.cymap .rl{font:600 12px var(--serif);fill:var(--ink)} .cymap .rp{font:500 9.5px var(--sans);fill:var(--ink-2)}
+.boss{display:flex;flex-direction:column;gap:10px;padding:16px;color:var(--ivory);background:radial-gradient(120% 120% at 20% 0%,#3B2A20,#171310 70%);box-shadow:0 10px 28px rgba(20,12,6,.3)}
+.boss .bh{display:flex;gap:12px;align-items:center} .boss .bi{font-size:40px;line-height:1}
+.boss b{display:block;font:600 20px var(--serif)} .boss .bh i{display:block;font-style:normal;font-size:12.5px;color:#D9CDB7}
+.hp{position:relative;height:16px;background:rgba(255,255,255,.12)}
+.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7E2E1D,#C1602B);transition:width .5s}
+.hp span{position:absolute;inset:0;display:grid;place-items:center;font:600 11px var(--sans);letter-spacing:.08em}
+.boss .bf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .boss .note{color:#BCAF98}
+.boss.dead{background:radial-gradient(120% 120% at 20% 0%,#24394A,#101820 70%)}
+.odys{display:flex;flex-direction:column;gap:10px}
+.otrack{position:relative;height:56px;margin:0 22px}
+.oline{position:absolute;left:0;right:0;top:22px;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 11px)}
+.oline i{position:absolute;inset:0 auto 0 0;background:var(--teal)}
+.op{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.op::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--parch);box-shadow:0 0 0 2px var(--line)}
+.op.on::before{background:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.op b{font:600 12px var(--sans);margin-top:6px;color:var(--muted)} .op.on b{color:var(--teal)}
+.ship{position:absolute;top:-6px;transform:translateX(-50%);font-size:26px;transition:left .5s;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px) rotate(-4deg)}}
+@media (max-width:800px){ .pgrid{grid-template-columns:1fr} }
+@media (max-width:600px){
+  .xcds{gap:8px} .xcd{padding:10px 10px;gap:6px} .xh{grid-template-columns:minmax(0,1fr) auto;gap:6px} .xh .xi{display:none}
+  .xh b{font-size:16px} .xd{font-size:28px} .xr{grid-template-columns:minmax(0,1fr) 36px;gap:6px} .xr b{font-size:15px} .xs{font-size:11.5px;line-height:1.3}
+}
 </style>
 
 </head>
@@ -1187,7 +1230,25 @@ const TOPICS = [
    ["Британские суверенные базы на Кипре:",["Акротири и Декелия","Пафос и Ларнака","Кирения и Фамагуста","Лимассол и Никосия"],"Остались после 1960 года"],
    ["Древний город-царство Саламин (Σαλαμίνα) находится у",["Фамагусты (Αμμόχωστος)","Пафоса","Лимассола","Ларнаки"],"Одно из древних царств Кипра"],
    ["Философ Зенон Китийский, основатель стоицизма, родом из",["Китиона — нынешней Ларнаки","Афин","Пафоса","Никосии"],"Κίτιον — древняя Ларнака"],
-   ["Миротворцы ООН (UNFICYP) находятся на Кипре с",["1964 года","1974 года","1960 года","2004 года"],"Следят за буферной зоной — «зелёной линией»"]
+   ["Миротворцы ООН (UNFICYP) находятся на Кипре с",["1964 года","1974 года","1960 года","2004 года"],"Следят за буферной зоной — «зелёной линией»"],
+   ["В 1191 году Кипр завоевал", ["Ричард Львиное Сердце", "Наполеон", "Александр Македонский", "Юлий Цезарь"], "Во время Третьего крестового похода"],
+   ["Династия Лузиньянов правила Кипром", ["с 1192 по 1489 год", "с 1571 по 1878 год", "с 1878 по 1960 год", "с 1489 по 1571 год"], "Франкский период (Φραγκοκρατία)"],
+   ["Венецианцы правили Кипром", ["с 1489 по 1571 год", "с 1192 по 1489 год", "с 1571 по 1878 год", "с 1960 по 1974 год"], "Венецианские стены Никосии и Фамагусты — с тех времён"],
+   ["Османская империя владела Кипром", ["с 1571 по 1878 год", "с 1489 по 1571 год", "с 1191 по 1192 год", "с 1878 по 1925 год"], "Τουρκοκρατία; в 1878 остров перешёл под управление Британии"],
+   ["Кипр стал британской колонией (Crown colony) в", ["1925 году", "1878 году", "1914 году", "1960 году"], "1878 — управление, 1914 — аннексия, 1925 — колония"],
+   ["Руководитель ЕОКА (псевдоним «Дигенис»):", ["Георгиос Гривас", "Макариос III", "Григорис Афксентиу", "Евагорас Палликаридис"], "Γεώργιος Γρίβας — Διγενής"],
+   ["Борьба ЕОКА началась", ["1 апреля 1955 года", "1 октября 1960 года", "20 июля 1974 года", "28 октября 1940 года"], "Против британского колониального правления, за énosis"],
+   ["Григорис Афксентиу погиб в 1957 году у монастыря", ["Махерас", "Киккос", "Ставровуни", "Святого Неофита"], "Γρηγόρης Αυξεντίου — герой ЕОКА"],
+   ["Евагорас Палликаридис —", ["юный поэт и боец ЕОКА, казнённый британцами в 1957 году", "первый президент Кипра", "основатель Кипрского университета", "национальный поэт XIX века"], "Ευαγόρας Παλληκαρίδης, ему было 19 лет"],
+   ["Независимость Кипра основана на соглашениях", ["Цюрихско-Лондонских (1959)", "Версальских (1919)", "Лозаннских (1923)", "Парижских (1947)"], "Гаранты: Великобритания, Греция, Турция"],
+   ["Государственный переворот против Макариоса произошёл", ["15 июля 1974 года", "20 июля 1974 года", "1 апреля 1955 года", "16 августа 1960 года"], "Через 5 дней, 20 июля, началось турецкое вторжение"],
+   ["Турецкое вторжение на Кипр началось", ["20 июля 1974 года", "15 июля 1974 года", "1 октября 1960 года", "1 мая 2004 года"], "Вторая фаза — в августе 1974"],
+   ["Βαρώσια (Вароша) — это", ["огороженный квартал Фамагусты, пустующий с 1974 года", "район Никосии", "курорт Пафоса", "деревня в Троодосе"], "«Город-призрак»"],
+   ["Архиепископ Макариос III умер в", ["1977 году", "1974 году", "1960 году", "1990 году"], "Похоронен на холме Трони у монастыря Киккос"],
+   ["В Пафосе апостол Павел обратил в христианство", ["римского проконсула Сергия Павла", "царя Кинира", "императора Константина", "Зенона Китийского"], "Около 45 г. н. э., вместе с Варнавой"],
+   ["В Ларнаке находится гробница", ["святого Лазаря", "апостола Варнавы", "святого Николая", "Афродиты"], "Церковь Αγίου Λαζάρου"],
+   ["Замок Колосси у Лимассола принадлежал", ["рыцарям-госпитальерам (ордену Святого Иоанна)", "венецианцам", "британцам", "византийцам"], "Средневековый замок XV века"],
+   ["Кипр вступил в ООН и Содружество наций", ["в 1960 и 1961 годах", "в 1974 и 1975 годах", "в 2004 году", "в 1945 году"], "Сразу после независимости"]
   ]},
  {id:"cystate", t:"Государство и общество", lvl:"CY", st:"next", w:1, from:"Экзамен по культуре",
   q:[
@@ -1202,7 +1263,19 @@ const TOPICS = [
    ["Кипр председательствовал в Совете ЕС",["во второй половине 2012 и в первой половине 2026 года","в 2004 и 2008 годах","только в 2016 году","ни разу"],"Председательство меняется каждые полгода"],
    ["Церковь Кипра — это",["автокефальная православная церковь","часть Элладской церкви","католическая церковь","протестантская церковь"],"Автокефалия признана в 431 году"],
    ["Церковь Кипра основал апостол",["Варнава","Павел","Пётр","Андрей"],"Варнава родом из Саламина"],
-   ["Валюта Кипра:",["евро","кипрский фунт","драхма","лира"],"Кипрский фунт был до 2008 года"]
+   ["Валюта Кипра:",["евро","кипрский фунт","драхма","лира"],"Кипрский фунт был до 2008 года"],
+   ["Сколько мест в Палате представителей Кипра?", ["80 (56 занимают греки-киприоты, 24 — пустуют)", "56", "100", "300"], "Места турок-киприотов вакантны с 1964 года"],
+   ["Выборы в парламент Кипра проходят каждые", ["5 лет", "4 года", "6 лет", "3 года"], "Как и президентские"],
+   ["Гимн Кипра —", ["«Гимн Свободе» (Ύμνος εις την Ελευθερίαν) Дионисиоса Соломоса", "собственный кипрский гимн", "«Гимн Афродите»", "гимн ЕС"], "Тот же гимн, что у Греции"],
+   ["Конституция признаёт три религиозные группы:", ["марониты, армяне и латиняне", "католики, протестанты и иудеи", "копты, армяне и греки", "марониты, иудеи и мусульмане"], "Каждая имеет представителя в парламенте (без права голоса)"],
+   ["Армия Республики Кипр называется", ["Εθνική Φρουρά (Национальная гвардия)", "Ελληνικός Στρατός", "Κυπριακή Λεγεώνα", "ΕΟΚΑ"], "Служба обязательна для мужчин"],
+   ["Символ Кипра на монетах 1, 2 и 5 центов:", ["муфлон (αγρινό)", "оливковая ветвь", "корабль", "Афродита"], "На 10–50 центах — Киренийский корабль, на 1 и 2 евро — идол из Помоса"],
+   ["Национальное животное Кипра:", ["муфлон", "осёл", "фламинго", "черепаха"], "Κυπριακό αγρινό живёт в лесах Пафоса"],
+   ["Телефонный код Кипра:", ["+357", "+30", "+90", "+356"], "+30 — Греция, +356 — Мальта"],
+   ["Движение на Кипре —", ["левостороннее", "правостороннее", "разное в разных городах", "правостороннее, кроме Никосии"], "Наследие британского периода"],
+   ["Первый государственный университет Кипра:", ["Πανεπιστήμιο Κύπρου (основан в 1989 году)", "Αριστοτέλειο", "ΤΕΠΑΚ", "Ευρωπαϊκό Πανεπιστήμιο"], "Первые студенты — в 1992 году"],
+   ["Конституцию Республики Кипр приняли в", ["1960 году", "1974 году", "1955 году", "2004 году"], "Вместе с независимостью"],
+   ["Голосовать на Кипре можно с", ["18 лет", "16 лет", "21 года", "25 лет"], "Избирательное право с 18"]
   ]},
  {id:"cygeo", t:"География Кипра", lvl:"CY", st:"next", w:1, from:"Экзамен по культуре",
   q:[
@@ -1215,7 +1288,19 @@ const TOPICS = [
    ["Главный аэропорт Кипра находится в",["Ларнаке","Никосии","Лимассоле","Айя-Напе"],"Второй — в Пафосе"],
    ["Полуостров на западе с природным парком:",["Ακάμας","Καρπασία","Ακρωτήρι","Πύλα"],"Акамас — у Пафоса; Карпасия — на северо-востоке"],
    ["Кипр в древности славился",["медью","золотом","мрамором","янтарём"],"Латинское cuprum (медь) связано с названием острова"],
-   ["Климат Кипра:",["средиземноморский: жаркое сухое лето, мягкая зима","континентальный","тропический","умеренный морской"],"Дожди — в основном зимой"]
+   ["Климат Кипра:",["средиземноморский: жаркое сухое лето, мягкая зима","континентальный","тропический","умеренный морской"],"Дожди — в основном зимой"],
+   ["Второй по величине город Кипра:", ["Λεμεσός", "Λάρνακα", "Πάφος", "Αμμόχωστος"], "Первый — Никосия"],
+   ["Самая длинная река Кипра:", ["Πεδιαίος", "Κούρης", "Ξερός", "Γιαλιάς"], "Течёт через Никосию"],
+   ["Крупнейшее водохранилище Кипра:", ["Κούρης (у Лимассола)", "Ασπρόκρεμμος", "Ευρέτου", "Καλαβασός"], "Плотина Курис"],
+   ["Площадь Кипра — примерно", ["9 250 км²", "2 500 км²", "25 000 км²", "92 500 км²"], "Третий остров Средиземноморья"],
+   ["Ближайшая к Кипру страна:", ["Турция (около 75 км)", "Греция", "Египет", "Израиль"], "Сирия — около 100 км, Греция (Родос) — гораздо дальше"],
+   ["Монастырь Киккос находится в", ["горах Троодос", "Ларнаке", "Никосии", "Акамасе"], "Самый известный монастырь Кипра"],
+   ["Монастырь Ставровуни («Крестовая гора») находится у", ["Ларнаки", "Пафоса", "Кирении", "Протараса"], "По преданию, основан святой Еленой"],
+   ["Мыс Греко (Κάβο Γκρέκο) находится у", ["Айя-Напы", "Пафоса", "Лимассола", "Полиса"], "Юго-восток острова"],
+   ["Морские черепахи откладывают яйца на пляже", ["Лара (Акамас)", "Макензи (Ларнака)", "Нисси (Айя-Напа)", "Ледис-Майл (Лимассол)"], "Охраняемая природная зона"],
+   ["Долина кедров (Κοιλάδα των Κέδρων) находится в", ["лесу Пафоса", "Никосии", "Ларнаке", "Карпасии"], "Эндемичный кипрский кедр"],
+   ["Горы Троодос — это", ["глобальный геопарк ЮНЕСКО", "действующий вулкан", "самые низкие горы острова", "северный хребет"], "Знамениты офиолитом — фрагментом океанической коры"],
+   ["Кипр расположен в", ["восточной части Средиземного моря", "Эгейском море", "Ионическом море", "Чёрном море"], "К югу от Турции и к западу от Сирии и Ливана"]
   ]},
  {id:"cyfest", t:"Праздники и традиции", lvl:"CY", st:"next", w:1, from:"Экзамен по культуре",
   q:[
@@ -1228,7 +1313,18 @@ const TOPICS = [
    ["Φλαούνες пекут",["на Пасху","на Рождество","на Крещение","на Новый год"],"Пироги с сыром и изюмом"],
    ["Βασιλόπιτα — это",["новогодний пирог с монетой","пасхальный хлеб","рождественское печенье","пирог на именины"],"В честь Святого Василия, 1 января"],
    ["Τσιάττιστα — это",["импровизированная поэтическая дуэль (наследие ЮНЕСКО)","кипрский танец","вид сыра","свадебный хлеб"],"Включены в список ЮНЕСКО в 2011 году"],
-   ["Κάλαντα — это",["праздничные песни-колядки","свечи","украшения","подарки"],"Поют дети накануне праздников"]
+   ["Κάλαντα — это",["праздничные песни-колядки","свечи","украшения","подарки"],"Поют дети накануне праздников"],
+   ["Λαμπρατζιά — это", ["пасхальный костёр в Великую субботу (сжигают чучело Иуды)", "рождественская ёлка", "новогодний салют", "свадебный обычай"], "Горит во дворах церквей"],
+   ["Главное блюдо на Пасху:", ["σούβλα — баранина на вертеле", "рыба", "индейка", "κολοκάσι"], "И красные яйца"],
+   ["На Пасху яйца красят в", ["красный цвет", "зелёный цвет", "золотой цвет", "синий цвет"], "Символ крови Христа и новой жизни"],
+   ["Ανθεστήρια — это", ["весенний праздник цветов (май)", "праздник вина", "рыбный фестиваль", "день студентов"], "Парады с цветочными платформами"],
+   ["Самый известный карнавал Кипра проходит в", ["Лимассоле", "Пафосе", "Никосии", "Протарасе"], "За 10 дней до Чистого понедельника"],
+   ["Фестиваль вина проходит в", ["Лимассоле в конце лета", "Никосии зимой", "Пафосе весной", "Ларнаке на Пасху"], "Γιορτή του Κρασιού"],
+   ["Киприоты обычно празднуют", ["именины (ονομαστική γιορτή) — день святого, чьё имя носят", "только дни рождения", "только Новый год", "день крещения"], "Поздравляют: «Χρόνια πολλά!»"],
+   ["Рождество на Кипре отмечают", ["25 декабря", "7 января", "6 января", "1 января"], "Церковь Кипра празднует Рождество по новому стилю"],
+   ["Чем поздравляют на праздники и именины?", ["Χρόνια πολλά!", "Καλή όρεξη!", "Γεια μας!", "Καλό ταξίδι!"], "Буквально «многих лет»"],
+   ["На Чистый понедельник принято", ["запускать воздушных змеев и есть постную еду", "есть мясо на вертеле", "бросать крест в море", "печь флаунес"], "Καθαρά Δευτέρα"],
+   ["Пасху Кипр отмечает по", ["православному календарю", "католическому календарю", "мусульманскому календарю", "на фиксированную дату"], "Дата меняется каждый год"]
   ]},
  {id:"cyculture", t:"Культура, кухня, наследие", lvl:"CY", st:"next", w:1, from:"Экзамен по культуре",
   q:[
@@ -1243,7 +1339,21 @@ const TOPICS = [
    ["Κλέφτικο —",["баранина, томлённая в глиняной печи","жареная рыба","суп из чечевицы","пирог со шпинатом"],"Название — от «клефтов»"],
    ["Σεφταλιά —",["кипрская колбаска на гриле","десерт","салат","сыр"],"Из фарша в сальнике"],
    ["Римские мозаики (Дом Диониса) находятся в",["Като-Пафосе","Никосии","Ларнаке","Айя-Напе"],"Пафос — объект ЮНЕСКО"],
-   ["Κολοκάσι —",["клубнеплод таро, традиционный для Кипра","тыква","вид рыбы","сладкий пирог"],"Тушат со свининой или курицей"]
+   ["Κολοκάσι —",["клубнеплод таро, традиционный для Кипра","тыква","вид рыбы","сладкий пирог"],"Тушат со свининой или курицей"],
+   ["Λουκούμι с защищённым наименованием делают в", ["Героскипу (у Пафоса)", "Лефкаре", "Никосии", "Киккосе"], "Λουκούμι Γεροσκήπου"],
+   ["Σουτζιούκος —", ["сладость из виноградного сусла с миндалём", "колбаса", "сыр", "хлеб"], "Его делают осенью, после сбора винограда"],
+   ["Αφέλια —", ["свинина в красном вине с кориандром", "курица с лимоном", "рыба на гриле", "овощное рагу"], "Традиционное кипрское блюдо"],
+   ["Τραχανάς —", ["суп из дроблёной пшеницы и кислого молока", "сладкий пирог", "вид оливок", "напиток"], "Часто подают с халлуми"],
+   ["Μεζέδες —", ["много маленьких блюд, которые подают по очереди", "десерт", "кофе", "салат"], "Мезе — типичная кипрская трапеза"],
+   ["Сколько объектов Всемирного наследия ЮНЕСКО на Кипре?", ["3", "1", "7", "10"], "Пафос, Хирокития, расписные церкви Троодоса"],
+   ["Τάφοι των Βασιλέων (Гробницы царей) находятся в", ["Пафосе", "Никосии", "Ларнаке", "Лимассоле"], "Часть археологического парка Пафоса"],
+   ["Святилище Афродиты находится в Палепафосе — в деревне", ["Куклия", "Лефкара", "Омодос", "Платрес"], "Παλαίπαφος, Κούκλια"],
+   ["Главный археологический музей Кипра:", ["Κυπριακό Μουσείο в Никосии", "Λούβρο", "Μουσείο Ακρόπολης", "Μουσείο Πάφου"], "Основан в 1882 году"],
+   ["Кипрский поэт XX века, автор «Моментов» (Στιγμές):", ["Κώστας Μόντης", "Οδυσσέας Ελύτης", "Γιάννης Ρίτσος", "Κωνσταντίνος Καβάφης"], "Один из главных поэтов Кипра"],
+   ["Художник, автор картины «Мир Кипра»:", ["Αδαμάντιος Διαμαντής", "Ελ Γκρέκο", "Νίκος Εγγονόπουλος", "Γιάννης Τσαρούχης"], "«Ο κόσμος της Κύπρου»"],
+   ["Традиционные кипрские музыкальные инструменты:", ["скрипка (βιολί) и лютня (λαούτο)", "бузуки и баглама", "гайда и зурна", "гитара и аккордеон"], "Основа кипрской народной музыки"],
+   ["Καρσιλαμάς —", ["традиционный парный танец", "вид сыра", "свадебный хлеб", "песня-колядка"], "Ещё один известный танец — συρτός"],
+   ["Античный корабль, найденный у Кирении, датируется примерно", ["IV веком до н. э.", "XV веком", "I веком н. э.", "1974 годом"], "Изображён на кипрских монетах 10–50 центов"]
   ]},
  {id:"abc", t:"Алфавит и чтение", lvl:"A1", st:"done", w:.5, from:"ΚΛΙΚ Α1, вводная глава",
   q:[
@@ -1868,6 +1978,8 @@ function achievements(A=attempts){
    ["fast","Ερμής","10 вопросов быстрее минуты","silver",fast?1:0,1],
    ["back","Επιστροφή","Вернись после перерыва","bronze",st.streak.comeback.size,1],
    ["frz","Χειμώνας","Серию спасла заморозка","silver",st.streak.frozen.size,1],
+   ["cyall","Κατακτητής","Захвати все 5 регионов Кипра","gold",CY_REG.filter(r=>regionState(r[0],srState(A)).won).length,5],
+   ["boss1","Δρακοκτόνος","Победи босса недели","silver",bossWins(S),1],
    ["chat3","Κουβέντα","Пройди 3 переписки","bronze",cnt("chat"),3],
    ["chatall","Ντόπιος","Все переписки без единой ошибки","gold",CHATS.filter((c,i)=>A.some(a=>a.topic==="chat"&&a.sc===i&&a.correct===a.total)).length,CHATS.length],
    ["blz","Αστραπή","Молния: 20 верных за минуту","silver",Math.max(0,...S.filter(s=>s.mode==="blitz").map(s=>s.correct)),20],
@@ -1985,7 +2097,8 @@ function renderCamp(){
   const mi=mistakeIds().length;
   const exA=examBest("exam"), exC=examBest("cyexam");
   document.getElementById("s-camp").innerHTML = `
-  ${nextHTML()}
+  ${pilotHTML()}
+  ${pilotExtraHTML()}
   <div class="grid2">
     <div class="frame"><div class="in">
       <div class="player">
@@ -2314,9 +2427,9 @@ function drawQ(){
     :`<div class="qq ${long?"long":""}">${esc(text)}</div>`}
     <div class="opts">${it.order.map((oi,k)=>{let c="";if(ans!==undefined){if(oi===0)c="right";else if(oi===ans)c="wrong";else c="dim";}
       return `<button class="opt ${c}" data-opt="${oi}" ${ans!==undefined?"disabled":""}><kbd>${k+1}</kbd><span>${esc(it.opts[oi])}</span></button>`;}).join("")}</div>
-    ${ans!==undefined?`<div class="expl"><div class="orn"></div><div class="v" style="color:${ans===0?"var(--teal)":"var(--bad)"}">${ans===0?"Σωστά! +10 XP":"Λάθος · верно: "+esc(it.opts[0])}</div><p>${esc(it.ex||"")}</p><div class="orn"></div></div>`:""}
+    ${ans!==undefined?`<div class="expl"><div class="orn"></div><div class="v" style="color:${ans===0?"var(--teal)":ans===-1?"var(--gold)":"var(--bad)"}">${ans===0?"Σωστά! +10 XP":ans===-1?"Запомни: "+esc(it.opts[0]):"Λάθος · верно: "+esc(it.opts[0])}</div><p>${esc(it.ex||"")}</p><div class="orn"></div></div>`:""}
     <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> Выйти</button>
-      ${Q.kind==="blitz"?`<span class="note">Верно: ${Q.answers.filter(a=>a===0).length} · рекорд ${blitzBest()}</span>`:ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<span class="note">Клавиши 1–4 — ответ</span>`}</div>`;
+      ${Q.kind==="blitz"?`<span class="note">Верно: ${Q.answers.filter(a=>a===0).length} · рекорд ${blitzBest()}</span>`:ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<button class="btn pa" data-q="idk">🤷 Не знаю</button>`}</div>`;
   if(isListen && Q.spoken!==Q.i){ Q.spoken=Q.i; setTimeout(()=>say(text),250); }
   if(ans!==undefined&&Q.kind!=="blitz") document.getElementById("nextBtn").focus({preventScroll:true});
 }
@@ -2363,8 +2476,8 @@ async function finishQuiz(){
       <div><b class="num">${Math.round(dur/1000)} с</b><span>время</span></div>
     </div>
     ${res.html}
-    ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
-    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё 3 вопроса":"Ещё раз"}</button></div></div>`;
+    ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${x.a===-1?"не знаю":esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
+    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё пилюля":"Ещё раз"}</button></div></div>`;
   Q.done=true;
   document.getElementById("quiz").scrollTop=0;
   if(Store.mode!=="db") renderAll();
@@ -2383,6 +2496,7 @@ document.getElementById("quiz").addEventListener("click",e=>{
   else if(a==="slow"){ say(Q.items[Q.i].q.slice(4),.65); }
   else if(a==="reveal"){ Q.reveal=true; drawQ(); }
   else if(a==="skip"){ skipListen(); }
+  else if(a==="idk"){ answer(-1); }
   else if(a==="unmute"){ lsSet("greek-quiet",0); drawQ(); }
   else if(a==="w-new"){ Q.task=nextTask(Q.task); drawWrite(); }
   else if(a==="w-send"){ gradeWrite(); }
@@ -2648,7 +2762,7 @@ const DRILLS = {
  "c-gen":{t:"Какой род",g:"♂♀",d:"των πόλεων → женский",tid:"nforms",ty:["gen"]}
 };
 function drillItems(key){
-  if(key==="micro"){ const w=drillItems("warm"); return {title:"Всего 3 вопроса",items:w.items.slice(0,3)}; }
+  if(key==="micro") return {title:"Пилюля дня",items:pilotItems(5)};
   if(key==="warm"){
     const w=[...shuffle(mistakeIds()).slice(0,2).map(getQ)];
     shuffle(QUEST_TOPICS).slice(0,2).forEach(id=>{ const t=topicById(id); if(t&&t.q.length) w.push(getQ(pick(id,1)[0])); });
@@ -2787,7 +2901,7 @@ function milesList(){ return [3,7,14,30,50,100,200,365]; }
 function chestReward(day){ const r=hashStr("chest:"+day)%100; return r<55?20:r<82?40:r<95?80:200; }
 function hookXP(S,sk){
   const days=new Set(S.map(s=>dayKey(s.at)));
-  return [...days].reduce((x,k)=>x+chestReward(k),0) + sk.comeback.size*100 + milesList().filter(m=>m<=sk.best).reduce((x,m)=>x+m*10,0);
+  return [...days].reduce((x,k)=>x+chestReward(k),0) + bossWins(S)*150 + sk.comeback.size*100 + milesList().filter(m=>m<=sk.best).reduce((x,m)=>x+m*10,0);
 }
 function hookBanners(before,after,tk,firstToday,dqNow){
   let html="", hidden=0, party=false;
@@ -2840,10 +2954,12 @@ function nextStep(){
   const r=getResume();
   if(r){ const left=r.ids.length-r.ans.length; return {t:left>0?`Закончить «${r.title}»`:`Итоги «${r.title}»`, d:left>0?`осталось ${left} из ${r.ids.length} — начатое бросать жалко`:"все ответы даны — забери XP", go:resumeQuiz}; }
   const st=ST||stats(), today=dayKey(Date.now()), dq=dailyStatus(st.S,today), studied=st.S.some(s=>dayKey(s.at)===today);
-  if(!studied) return {t:"Всего 3 вопроса",d:st.streak.cur?`спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"меньше минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  if(!studied) return {t:"Пилюля дня · 5 вопросов",d:st.streak.cur?`2 минуты — спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"2 минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  const pd=pillsDone(), pn=pillsToday();
+  if(pd<pn) return {t:"Ещё одна пилюля",d:`норма сегодня — ${pn}: ты немного отстаёшь от плана к экзамену`,go:()=>startQuiz("drill","micro")};
   const t=dq.tasks.find(x=>!x.ok);
   if(t) return {t:t.t,d:`задание дня ${dq.tasks.filter(x=>x.ok).length}/${dq.tasks.length} · +50 XP за все`,go:()=>runTask(t.go)};
-  return {t:"Ещё 3 вопроса",d:"всё на сегодня сделано — это уже бонус",go:()=>startQuiz("drill","micro")};
+  return {t:"Ещё пилюля",d:"норма выполнена — это уже бонус к готовности",go:()=>startQuiz("drill","micro")};
 }
 function nextHTML(){ const n=nextStep(); return `<button class="nextcta" data-next><span class="pl">▶</span><span><b>${esc(n.t)}</b><i>${esc(n.d)}</i></span></button>`; }
 let mainBtnBound=false;
@@ -3055,6 +3171,155 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-trainer]"); if(t) return openTrainer(t.dataset.trainer);
   const k=e.target.closest("[data-task]"); if(k) return runTask(k.dataset.task);
 });
+
+/* ===================== АВТОПИЛОТ К ЭКЗАМЕНАМ ===================== */
+/* Интервальное повторение (Лейтнер), «пилюля дня», отсчёт до экзаменов, карта Кипра, путь к A2, босс недели. */
+const PILOT_START = "2026-12-15";
+const SR_DAYS = [0,1,3,7,14,30];
+const EXAMS = [
+ {id:"cy", t:"Кипр", full:"Экзамен по Кипру", ico:"🏛️", def:"2027-03-15", mock:"cyexam"},
+ {id:"gr", t:"Греческий", full:"Экзамен по греческому A2", ico:"🇬🇷", def:"2027-06-15", mock:"exam"}
+];
+function examDate(e){ const v=lsGet("greek-exam-"+e.id,e.def); return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:e.def; }
+function daysTo(id){ const e=EXAMS.find(x=>x.id===id); return Math.round((new Date(examDate(e)+"T09:00:00")-new Date(dayKey(Date.now())+"T09:00:00"))/864e5); }
+function srState(A=attempts){
+  const m=new Map();
+  A.slice().sort((a,b)=>a.at-b.at).forEach(a=>{
+    (a.right||[]).forEach(id=>{ const s=m.get(id)||{box:0,last:0,n:0}; s.box=Math.min(5,s.box+1); s.last=a.at; s.n++; m.set(id,s); });
+    (a.wrong||[]).forEach(id=>{ const s=m.get(id)||{box:0,last:0,n:0}; s.box=0; s.last=a.at; s.n++; m.set(id,s); });
+  });
+  return m;
+}
+const srDueAt = s => s.last + (s.box ? SR_DAYS[s.box]*864e5 - 4*3600e3 : 10*60e3);
+function poolTopics(pool){
+  if(pool==="cy") return CY_TOPICS.filter(t=>t.q.length);
+  const rank=t=>t.st==="done"?0:t.st==="now"?0:TRAINER_TIDS.includes(t.id)?1:2;
+  return TOPICS.filter(t=>(t.lvl==="A1"||t.lvl==="A2")&&t.q.length&&!t.ai).sort((a,b)=>rank(a)-rank(b)||(mastery(a.id)??-1)-(mastery(b.id)??-1));
+}
+function cyShare(){ const d=daysTo("cy"); return d<0?0:d<=21?.75:.5; }
+function pilotItems(n){
+  const sr=srState(), now=Date.now(), quiet=typeof quietOn==="function"&&quietOn();
+  const want={cy:Math.round(n*cyShare())}; want.gr=n-want.cy;
+  const out=[];
+  for(const pool of ["cy","gr"]){
+    if(!want[pool]) continue;
+    const T=poolTopics(pool), ok=id=>!(quiet&&getQ(id).q.startsWith("say:"));
+    const ids=T.flatMap(t=>t.q.map((_,i)=>qid(t.id,i))).filter(ok);
+    const due=shuffle(ids.filter(id=>sr.has(id)&&srDueAt(sr.get(id))<=now)).sort((a,b)=>sr.get(a).box-sr.get(b).box);
+    const nRev=Math.min(due.length, Math.max(1,Math.ceil(want[pool]*.6)));
+    const take=due.slice(0,nRev);
+    // новые — по порядку внутри темы, темы по кругу (сначала пройденные с учителем)
+    const queues=T.map(t=>t.q.map((_,i)=>qid(t.id,i)).filter(id=>!sr.has(id)&&ok(id))).filter(q=>q.length);
+    const top=pool==="gr"?queues.slice(0,6):queues; let k=hashStr(dayKey(now)+pool)%Math.max(1,top.length);
+    while(take.length<want[pool]&&top.some(q=>q.length)){ const q=top[k%top.length]; if(q.length) take.push(q.shift()); k++; }
+    for(const id of due.slice(nRev)){ if(take.length>=want[pool]) break; take.push(id); }
+    if(take.length<want[pool]) shuffle(ids.filter(id=>!take.includes(id))).slice(0,want[pool]-take.length).forEach(id=>take.push(id));
+    out.push(...take);
+  }
+  return shuffle(out).map(getQ).filter(Boolean);
+}
+const itemScore = s => s?[.25,.55,.8,.92,1,1][s.box]:0;
+function readiness(pool, sr=srState()){
+  const T=poolTopics(pool);
+  if(pool==="cy"){ const ids=T.flatMap(t=>t.q.map((_,i)=>qid(t.id,i))); return Math.round(100*ids.reduce((x,id)=>x+itemScore(sr.get(id)),0)/ids.length); }
+  let w=0,sc=0; T.filter(t=>!TRAINER_TIDS.includes(t.id)).forEach(t=>{ const c=t.q.reduce((x,_,i)=>x+itemScore(sr.get(qid(t.id,i))),0)/t.q.length; sc+=c*(t.w||1); w+=(t.w||1); });
+  return Math.round(.5*100*sc/Math.max(1,w) + .5*levelCalc().a2);
+}
+function paceInfo(pool, r){
+  const left=daysTo(pool), total=Math.max(1,Math.round((new Date(examDate(EXAMS.find(e=>e.id===pool))+"T09:00:00")-new Date(PILOT_START+"T09:00:00"))/864e5));
+  const expect=Math.round(80*Math.min(1,Math.max(0,1-left/total)));
+  return {left,expect,behind:r+5<expect};
+}
+function pillsToday(){ const b=EXAMS.filter(e=>daysTo(e.id)>=0).some(e=>paceInfo(e.id,readiness(e.id)).behind); return b?2:1; }
+function pillsDone(){ const today=dayKey(Date.now()); return attempts.filter(a=>a.drill==="micro"&&dayKey(a.at)===today).map(a=>a.s).filter((v,i,arr)=>arr.indexOf(v)===i).length; }
+function plQ(n){ const a=n%10,b=n%100; return a===1&&b!==11?"вопрос":a>=2&&a<=4&&(b<12||b>14)?"вопроса":"вопросов"; }
+
+/* --- Панель автопилота (верх «Кампании») --- */
+function pilotHTML(){
+  const sr=srState();
+  const cards=EXAMS.map(e=>{
+    const d=daysTo(e.id), r=readiness(e.id,sr), p=paceInfo(e.id,r), past=d<0;
+    return `<div class="xcd ${past?"past":""}">
+      <div class="xh"><span class="xi">${e.ico}</span><span><b>${e.t}</b><button class="linkbtn xdate" data-xdate="${e.id}">${new Date(examDate(e)+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})} ✎</button></span><span class="xd num">${past?"✓":d}<i>${past?"сдан?":plDays(d)}</i></span></div>
+      <div class="xr"><div class="xbar"><i style="width:${r}%;background:${r>=70?"var(--teal)":r>=p.expect?"var(--gold)":"var(--ember)"}"></i><s style="left:${p.expect}%" title="Где нужно быть сегодня"></s></div><b class="num">${r}%</b></div>
+      <div class="xs note">${past?"Дата прошла — поменяй, если экзамен перенесли":r>=70?"Готов! Поддерживай пилюлями":p.behind?`⚠️ Отстаёшь: сегодня надо быть на ${p.expect}%`:`📈 В графике (план на сегодня — ${p.expect}%)`}</div>
+    </div>`;}).join("");
+  const need=pillsToday(), done=pillsDone();
+  return `<div class="pilot">
+    <div class="xcds">${cards}</div>
+    ${nextHTML()}
+    <p class="note pnorm">${done>=need?`✅ Норма на сегодня выполнена (${done}/${need} пилюли). Всё остальное — бонус.`:`Норма на сегодня: <b>${need} ${need===1?"пилюля":"пилюли"}</b> по 5 вопросов (сделано ${done}). Приложение само решает, что повторить и что выучить.`}</p>
+  </div>`;
+}
+
+/* --- Карта «Захвати Кипр» --- */
+const CY_OUTLINE=[[32.27,35.10],[32.43,35.05],[32.55,35.17],[32.85,35.18],[32.93,35.12],[32.92,35.40],[33.20,35.35],[33.60,35.36],[33.90,35.42],[34.10,35.48],[34.40,35.60],[34.59,35.69],[34.45,35.55],[34.10,35.37],[33.95,35.28],[33.95,35.10],[34.08,34.98],[33.90,34.96],[33.65,34.92],[33.60,34.82],[33.30,34.72],[33.05,34.67],[32.95,34.57],[32.85,34.66],[32.62,34.67],[32.42,34.75],[32.32,34.90]];
+const CY_REG=[["cystate","Λευκωσία","Государство",33.36,35.17],["cyhist","Σαλαμίνα","История",33.90,35.18],["cygeo","Τρόοδος","География",32.88,34.94],["cyfest","Λάρνακα","Праздники",33.63,34.92],["cyculture","Πάφος","Культура",32.42,34.77]];
+const mapXY=(lon,lat)=>[((lon-32.2)*165).toFixed(1),((35.75-lat)*200).toFixed(1)];
+function regionState(tid,sr){ const t=topicById(tid), c=t.q.reduce((x,_,i)=>x+itemScore(sr.get(qid(tid,i))),0)/t.q.length; return {c:Math.round(100*c),won:c>=.8}; }
+function cyMapHTML(){
+  const sr=srState(), st=CY_REG.map(r=>({r,...regionState(r[0],sr)})), won=st.filter(x=>x.won).length;
+  const path=CY_OUTLINE.map((p,i)=>(i?"L":"M")+mapXY(...p).join(",")).join("")+"Z";
+  return `<div class="cymap">
+    <div class="panel-title"><h3>Захвати Кипр</h3><div class="orn"></div></div>
+    <p class="note" style="margin:0;text-align:center">Регион твой, когда знаешь 80% его вопросов. Захвачено: <b>${won} из ${CY_REG.length}</b></p>
+    <svg viewBox="0 0 400 262" role="img" aria-label="Карта Кипра">
+      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD3DA"/><stop offset="1" stop-color="#9FBCC6"/></linearGradient></defs>
+      <rect width="400" height="262" fill="url(#sea)" rx="4"/>
+      <path d="${path}" fill="#E8DCC4" stroke="#8C7559" stroke-width="1.5" stroke-linejoin="round"/>
+      ${st.map(({r,c,won})=>{ const [x,y]=mapXY(r[3],r[4]); const col=won?"#22394A":c>0?"#C1602B":"#9D8A71";
+        return `<g class="reg" data-reg="${r[0]}" tabindex="0" role="button" aria-label="${r[2]}: ${c}%"><circle cx="${x}" cy="${y}" r="17" fill="${col}" opacity=".18"/><circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${col}" stroke-width="2.5"/>
+          <circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="${(69.1*c/100).toFixed(1)} 69.1" transform="rotate(-90 ${x} ${y})" opacity=".9"/>
+          <text x="${x}" y="${+y+4}" text-anchor="middle" font-size="11">${won?"🚩":c>0?"⚔️":"·"}</text>
+          <text x="${x}" y="${+y+29}" text-anchor="middle" class="rl">${r[1]}</text><text x="${x}" y="${+y+40}" text-anchor="middle" class="rp">${r[2]} · ${c}%</text></g>`; }).join("")}
+    </svg>
+    <p class="note" style="margin:0;text-align:center">Нажми на регион, чтобы штурмовать его вопросы</p>
+  </div>`;
+}
+
+/* --- Путь к A2 --- */
+function odysseyHTML(){
+  const lv=levelCalc(), pos=Math.min(100,Math.round(100*lv.a2/75));
+  const ports=["A1.1","A1.2","A1+","A2.1","A2"];
+  return `<div class="odys">
+    <div class="panel-title"><h3>Путь к A2</h3><div class="orn"></div></div>
+    <div class="otrack"><div class="oline"><i style="width:${pos}%"></i></div>
+      ${ports.map((p,i)=>`<span class="op ${i<=lv.idx?"on":""}" style="left:${i*25}%"><b>${p}</b></span>`).join("")}
+      <span class="ship" style="left:${pos}%">⛵</span></div>
+    <p class="note" style="margin:0;text-align:center">Сейчас ты в порту <b>${lv.band}</b>. До A2 — ${Math.max(0,75-lv.a2)} пунктов мастерства. Каждая пилюля двигает кораблик.</p>
+  </div>`;
+}
+
+/* --- Босс недели: пробный экзамен --- */
+function weekStartTs(off=0){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)-7*off); return +d; }
+function bossKind(){ return daysTo("cy")>=0?"cyexam":"exam"; }
+function bossBest(kind){ const a=weekStartTs(); return Math.max(0,...sessions().filter(s=>s.mode===kind&&s.at>=a&&s.total>=10).map(s=>Math.round(100*s.correct/s.total))); }
+function bossWins(S){ const w=new Set(); S.filter(s=>(s.mode==="exam"||s.mode==="cyexam")&&s.total>=10&&s.correct/s.total>=.7).forEach(s=>{ const d=new Date(s.at); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); w.add(s.mode+dayKey(+d)); }); return w.size; }
+function bossHTML(){
+  const kind=bossKind(), best=bossBest(kind), hp=Math.max(0,Math.round(100-100*best/70)), dead=best>=70;
+  const name=kind==="cyexam"?"Страж Кипра":"Сфинкс A2";
+  const daysLeft=7-((new Date().getDay()+6)%7);
+  return `<div class="boss ${dead?"dead":""}">
+    <div class="bh"><span class="bi">${dead?"💀":kind==="cyexam"?"🗿":"🦁"}</span><span><b>Босс недели: ${name}</b><i>${dead?"Побеждён! Новый босс — в понедельник":`Пробный экзамен · победа от 70% · осталось ${daysLeft} ${plDays(daysLeft)}`}</i></span></div>
+    <div class="hp"><i style="width:${hp}%"></i><span class="num">HP ${hp}%</span></div>
+    <div class="bf"><span class="note">${best?`Лучший удар на этой неделе: ${best}%`:"Ещё ни одного удара на этой неделе"} · награда +150 XP</span>
+      ${dead?"":`<button class="btn em" data-boss="${kind}">⚔️ Сразиться</button>`}</div>
+  </div>`;
+}
+function pilotExtraHTML(){ return `<div class="pgrid">${cyMapHTML()}<div class="pcol">${bossHTML()}${odysseyHTML()}</div></div>`; }
+
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-reg]"); if(r) return startQuiz("topic",r.dataset.reg);
+  const b=e.target.closest("[data-boss]"); if(b) return startQuiz(b.dataset.boss);
+  const x=e.target.closest("[data-xdate]"); if(x){
+    const ex=EXAMS.find(z=>z.id===x.dataset.xdate), cur=examDate(ex);
+    const inp=document.createElement("input"); inp.type="date"; inp.value=cur; inp.className="xdin";
+    x.replaceWith(inp); try{ inp.showPicker&&inp.showPicker(); }catch(err){} inp.focus();
+    inp.addEventListener("change",()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(inp.value)){ lsSet("greek-exam-"+ex.id,inp.value); renderAll(); } });
+    inp.addEventListener("blur",()=>setTimeout(()=>{ if(document.body.contains(inp)) renderAll(); },300));
+  }
+});
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-reg]")){ e.preventDefault(); startQuiz("topic",e.target.closest("[data-reg]").dataset.reg); } });
 
 
 /* ===================== NAV + KEYS ===================== */

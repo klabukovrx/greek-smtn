@@ -25,7 +25,7 @@ const DRILLS = {
  "c-gen":{t:"Какой род",g:"♂♀",d:"των πόλεων → женский",tid:"nforms",ty:["gen"]}
 };
 function drillItems(key){
-  if(key==="micro"){ const w=drillItems("warm"); return {title:"Всего 3 вопроса",items:w.items.slice(0,3)}; }
+  if(key==="micro") return {title:"Пилюля дня",items:pilotItems(5)};
   if(key==="warm"){
     const w=[...shuffle(mistakeIds()).slice(0,2).map(getQ)];
     shuffle(QUEST_TOPICS).slice(0,2).forEach(id=>{ const t=topicById(id); if(t&&t.q.length) w.push(getQ(pick(id,1)[0])); });
@@ -164,7 +164,7 @@ function milesList(){ return [3,7,14,30,50,100,200,365]; }
 function chestReward(day){ const r=hashStr("chest:"+day)%100; return r<55?20:r<82?40:r<95?80:200; }
 function hookXP(S,sk){
   const days=new Set(S.map(s=>dayKey(s.at)));
-  return [...days].reduce((x,k)=>x+chestReward(k),0) + sk.comeback.size*100 + milesList().filter(m=>m<=sk.best).reduce((x,m)=>x+m*10,0);
+  return [...days].reduce((x,k)=>x+chestReward(k),0) + bossWins(S)*150 + sk.comeback.size*100 + milesList().filter(m=>m<=sk.best).reduce((x,m)=>x+m*10,0);
 }
 function hookBanners(before,after,tk,firstToday,dqNow){
   let html="", hidden=0, party=false;
@@ -217,10 +217,12 @@ function nextStep(){
   const r=getResume();
   if(r){ const left=r.ids.length-r.ans.length; return {t:left>0?`Закончить «${r.title}»`:`Итоги «${r.title}»`, d:left>0?`осталось ${left} из ${r.ids.length} — начатое бросать жалко`:"все ответы даны — забери XP", go:resumeQuiz}; }
   const st=ST||stats(), today=dayKey(Date.now()), dq=dailyStatus(st.S,today), studied=st.S.some(s=>dayKey(s.at)===today);
-  if(!studied) return {t:"Всего 3 вопроса",d:st.streak.cur?`спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"меньше минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  if(!studied) return {t:"Пилюля дня · 5 вопросов",d:st.streak.cur?`2 минуты — спасти серию ${st.streak.cur} ${plDays(st.streak.cur)} и открыть сундук 🎁`:"2 минуты — и сундук дня твой 🎁",go:()=>startQuiz("drill","micro")};
+  const pd=pillsDone(), pn=pillsToday();
+  if(pd<pn) return {t:"Ещё одна пилюля",d:`норма сегодня — ${pn}: ты немного отстаёшь от плана к экзамену`,go:()=>startQuiz("drill","micro")};
   const t=dq.tasks.find(x=>!x.ok);
   if(t) return {t:t.t,d:`задание дня ${dq.tasks.filter(x=>x.ok).length}/${dq.tasks.length} · +50 XP за все`,go:()=>runTask(t.go)};
-  return {t:"Ещё 3 вопроса",d:"всё на сегодня сделано — это уже бонус",go:()=>startQuiz("drill","micro")};
+  return {t:"Ещё пилюля",d:"норма выполнена — это уже бонус к готовности",go:()=>startQuiz("drill","micro")};
 }
 function nextHTML(){ const n=nextStep(); return `<button class="nextcta" data-next><span class="pl">▶</span><span><b>${esc(n.t)}</b><i>${esc(n.d)}</i></span></button>`; }
 let mainBtnBound=false;

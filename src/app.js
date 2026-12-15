@@ -165,6 +165,8 @@ function achievements(A=attempts){
    ["fast","Ερμής","10 вопросов быстрее минуты","silver",fast?1:0,1],
    ["back","Επιστροφή","Вернись после перерыва","bronze",st.streak.comeback.size,1],
    ["frz","Χειμώνας","Серию спасла заморозка","silver",st.streak.frozen.size,1],
+   ["cyall","Κατακτητής","Захвати все 5 регионов Кипра","gold",CY_REG.filter(r=>regionState(r[0],srState(A)).won).length,5],
+   ["boss1","Δρακοκτόνος","Победи босса недели","silver",bossWins(S),1],
    ["chat3","Κουβέντα","Пройди 3 переписки","bronze",cnt("chat"),3],
    ["chatall","Ντόπιος","Все переписки без единой ошибки","gold",CHATS.filter((c,i)=>A.some(a=>a.topic==="chat"&&a.sc===i&&a.correct===a.total)).length,CHATS.length],
    ["blz","Αστραπή","Молния: 20 верных за минуту","silver",Math.max(0,...S.filter(s=>s.mode==="blitz").map(s=>s.correct)),20],
@@ -282,7 +284,8 @@ function renderCamp(){
   const mi=mistakeIds().length;
   const exA=examBest("exam"), exC=examBest("cyexam");
   document.getElementById("s-camp").innerHTML = `
-  ${nextHTML()}
+  ${pilotHTML()}
+  ${pilotExtraHTML()}
   <div class="grid2">
     <div class="frame"><div class="in">
       <div class="player">
@@ -611,9 +614,9 @@ function drawQ(){
     :`<div class="qq ${long?"long":""}">${esc(text)}</div>`}
     <div class="opts">${it.order.map((oi,k)=>{let c="";if(ans!==undefined){if(oi===0)c="right";else if(oi===ans)c="wrong";else c="dim";}
       return `<button class="opt ${c}" data-opt="${oi}" ${ans!==undefined?"disabled":""}><kbd>${k+1}</kbd><span>${esc(it.opts[oi])}</span></button>`;}).join("")}</div>
-    ${ans!==undefined?`<div class="expl"><div class="orn"></div><div class="v" style="color:${ans===0?"var(--teal)":"var(--bad)"}">${ans===0?"Σωστά! +10 XP":"Λάθος · верно: "+esc(it.opts[0])}</div><p>${esc(it.ex||"")}</p><div class="orn"></div></div>`:""}
+    ${ans!==undefined?`<div class="expl"><div class="orn"></div><div class="v" style="color:${ans===0?"var(--teal)":ans===-1?"var(--gold)":"var(--bad)"}">${ans===0?"Σωστά! +10 XP":ans===-1?"Запомни: "+esc(it.opts[0]):"Λάθος · верно: "+esc(it.opts[0])}</div><p>${esc(it.ex||"")}</p><div class="orn"></div></div>`:""}
     <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> Выйти</button>
-      ${Q.kind==="blitz"?`<span class="note">Верно: ${Q.answers.filter(a=>a===0).length} · рекорд ${blitzBest()}</span>`:ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<span class="note">Клавиши 1–4 — ответ</span>`}</div>`;
+      ${Q.kind==="blitz"?`<span class="note">Верно: ${Q.answers.filter(a=>a===0).length} · рекорд ${blitzBest()}</span>`:ans!==undefined?`<button class="btn em" data-q="next" id="nextBtn"><kbd>↵</kbd> ${Q.i+1<N?"Дальше":"Итоги"}</button>`:`<button class="btn pa" data-q="idk">🤷 Не знаю</button>`}</div>`;
   if(isListen && Q.spoken!==Q.i){ Q.spoken=Q.i; setTimeout(()=>say(text),250); }
   if(ans!==undefined&&Q.kind!=="blitz") document.getElementById("nextBtn").focus({preventScroll:true});
 }
@@ -660,8 +663,8 @@ async function finishQuiz(){
       <div><b class="num">${Math.round(dur/1000)} с</b><span>время</span></div>
     </div>
     ${res.html}
-    ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
-    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё 3 вопроса":"Ещё раз"}</button></div></div>`;
+    ${wrong.length?`<div><div class="panel-title"><h3>Ошибки</h3><div class="orn"></div></div><div class="mist">${wrong.map(x=>`<div class="m"><div class="q">${esc(qText(x.it))}</div><div class="a">Твой ответ: <span class="bad">${x.a===-1?"не знаю":esc(x.it.opts[x.a])}</span> · верно: <span class="ok">${esc(x.it.opts[0])}</span></div><div class="note">${esc(x.it.ex||"")}</div></div>`).join("")}</div></div>`:""}
+    <div class="qfoot"><button class="btn pa" data-q="close"><kbd>Esc</kbd> В меню</button><div style="display:flex;gap:10px;flex-wrap:wrap">${mistakeIds().length?`<button class="btn" data-q="mist"><kbd>R</kbd> Ошибки</button>`:""}<button class="btn em" data-q="again"><kbd>↵</kbd> ${Q.drill==="micro"?"Ещё пилюля":"Ещё раз"}</button></div></div>`;
   Q.done=true;
   document.getElementById("quiz").scrollTop=0;
   if(Store.mode!=="db") renderAll();
@@ -680,6 +683,7 @@ document.getElementById("quiz").addEventListener("click",e=>{
   else if(a==="slow"){ say(Q.items[Q.i].q.slice(4),.65); }
   else if(a==="reveal"){ Q.reveal=true; drawQ(); }
   else if(a==="skip"){ skipListen(); }
+  else if(a==="idk"){ answer(-1); }
   else if(a==="unmute"){ lsSet("greek-quiet",0); drawQ(); }
   else if(a==="w-new"){ Q.task=nextTask(Q.task); drawWrite(); }
   else if(a==="w-send"){ gradeWrite(); }
