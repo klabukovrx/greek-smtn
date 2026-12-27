@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#E6DCCB">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>window.APP_BUILD="82efd69cb8";(function(){if(location.protocol!=="https:")return;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/APP_BUILD="(\w+)"/);if(!m||m[1]===window.APP_BUILD)return;var u=new URL(location.href);if(u.searchParams.get("b")===m[1])return;u.searchParams.set("b",m[1]);location.replace(u.toString())}).catch(function(){busy=0})}setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
+<script>window.APP_BUILD="21c1bda6ce";(function(){if(location.protocol!=="https:")return;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/APP_BUILD="(\w+)"/);if(!m||m[1]===window.APP_BUILD)return;var u=new URL(location.href);if(u.searchParams.get("b")===m[1])return;u.searchParams.set("b",m[1]);location.replace(u.toString())}).catch(function(){busy=0})}setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <title>ГРЕЧЕСКИЙ A2</title>
@@ -629,6 +629,8 @@ details.more[open] summary::after{content:" ▴"}
 .ttoast{position:fixed;left:50%;width:max-content;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;max-width:min(420px,calc(100% - 32px));padding:12px 18px;background:var(--night);color:var(--ivory);font:600 15px/1.35 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .3s ease-out;transition:opacity .5s}
 .ttoast.out{opacity:0}
 @media (max-width:600px){ .tstats b{font-size:17px} .tstats div{padding:7px 8px} }
+/* на телефоне номера клавиш скрыты — вариант ответа в одну колонку, текст по горизонтали */
+@media (hover:none){ .opt{grid-template-columns:minmax(0,1fr);gap:0} }
 </style>
 
 </head>
