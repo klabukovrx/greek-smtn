@@ -285,6 +285,7 @@ function renderCamp(){
   const exA=examBest("exam"), exC=examBest("cyexam");
   document.getElementById("s-camp").innerHTML = `
   ${pilotHTML()}
+  ${timeHTML()}
   ${pilotExtraHTML()}
   <div class="grid2">
     <div class="frame"><div class="in">
